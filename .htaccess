@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "^(README|CHANGELOG).*|\.(md|sql|ini|log)$">
+Require all denied
+</FilesMatch>
+
+<Files "email-config.local.php">
+Require all denied
+</Files>

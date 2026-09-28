@@ -1,0 +1,32 @@
+PRINCES CUP NEWS - MELHORIAS COMPLETAS
+
+PARA ATUALIZAR SEU PROJETO:
+1. Faca backup da pasta atual e do banco pelo phpMyAdmin.
+2. Copie os arquivos desta pasta sobre PrincesCupNews dentro de htdocs.
+   Preserve suas imagens e as configuracoes personalizadas de conexao.
+3. Com o MySQL iniciado, abra ATUALIZAR_PROJETO.bat.
+   Ele adiciona as tabelas novas sem apagar seus cadastros.
+4. Inicie Apache e MySQL, abra o portal, pressione Ctrl+F5 e entre novamente.
+
+NAO importe banco/princes_cup.sql sobre seu banco existente.
+Alternativa ao BAT: selecione o banco no phpMyAdmin e importe apenas
+banco/atualizar_comunidade.sql e banco/atualizar_recuperacao.sql.
+
+O QUE MUDOU:
+- Inicio personalizado com time favorito, resultado, proximo jogo e posicao.
+- Minha atividade no menu do avatar: comentarios, filtros e situacao da moderacao.
+- Ver partida: pagina com placar, gols, assistencias, cartoes e informacoes do jogo.
+- Esqueci minha senha para leitores e administradores.
+- Revisao do visual e da navegacao no celular.
+
+PARA ATIVAR A RECUPERACAO POR E-MAIL:
+Leia docs/CONFIGURAR_EMAIL.md e preencha seus dados SMTP na copia local
+includes/email-config.local.php. O exemplo esta incluido; credenciais nao.
+O envio permanece indisponivel ate ser configurado.
+
+Conta administrativa original: admin@princescup.com / admin123.
+Se voce mudou a senha, use a sua senha atual. CONFIGURAR_ADMIN.bat continua
+permitindo criar ou recuperar um administrador localmente no seu computador.
+
+Leia README.md para instalacao nova. Veja docs/ROTEIRO_APRESENTACAO.md
+para demonstrar as novas funcionalidades no TCC.
