@@ -6,7 +6,7 @@ Duração sugerida: 6 a 8 minutos. Use um banco de demonstração separado do ba
 2. **Página inicial — 50 segundos.** Mostre a identidade, o próximo confronto, notícias e atalhos. Explique que as informações são lidas do banco.
 3. **Consulta pública — 1 minuto.** Busque uma notícia, abra uma equipe e um atleta. Mostre a tabela de classificação.
 4. **Painel — 1 minuto.** Entre como administrador. Mostre as áreas e explique a divisão de permissões.
-5. **Resultado e classificação — 1 minuto e meio.** Edite um jogo agendado, preencha um placar, marque como finalizado e salve. Abra a classificação e mostre o efeito. Cadastre um gol de um atleta de uma das equipes.
+5. **Súmula ao vivo e classificação — 1 minuto e meio.** Abra um jogo agendado em **Gols e assistências**, clique em **Iniciar partida**, registre um gol e uma assistência e salve. Abra a ficha pública para mostrar a atualização. Depois use **Salvar e encerrar partida** e abra a classificação para mostrar o efeito.
 6. **Validação — 40 segundos.** Tente registrar gols além do placar e mostre a mensagem. Explique que a regra é verificada pelo servidor.
 7. **Tecnologias e dados — 1 minuto.** Apresente PHP, PDO, MySQL, HTML, CSS e JavaScript. Mostre como equipe, atleta, jogo e eventos se relacionam.
 8. **Limites e evolução — 30 segundos.** Informe que o sistema cobre uma competição e que temporadas, mata-mata e notificações são possibilidades futuras.
@@ -30,7 +30,7 @@ Duração sugerida: 6 a 8 minutos. Use um banco de demonstração separado do ba
 
 **O que acontece se uma partida for excluída?** Seus eventos são excluídos junto com a partida e a classificação é recalculada.
 
-**O site atualiza placares sozinho?** Não. O administrador registra as mudanças; o portal consulta os dados atualizados ao carregar a página.
+**O site atualiza placares sozinho?** O administrador registra os eventos durante a partida. A ficha pública e a lista de jogos consultam as mudanças automaticamente a cada cinco segundos, sem depender de recarregar a página.
 
 **Os dados são reais?** O pacote contém dados de demonstração, incluindo conteúdo e imagens do projeto original e exemplos adicionais. Confirme quais representam a competição real antes da apresentação.
 

@@ -1,0 +1,7 @@
+<?php
+require_once 'includes/db.php';require_once 'includes/functions.php';require_once 'includes/auth.php';
+header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
+if($_SERVER['REQUEST_METHOD']!=='GET'){http_response_code(405);header('Allow: GET');echo json_encode(['erro'=>'Método inválido']);exit;}
+if(!isPortalAuthenticated()){http_response_code(401);echo json_encode(['erro'=>'Acesso restrito','login'=>url('login.php?acesso=restrito&retorno=jogos.php')],JSON_UNESCAPED_UNICODE);exit;}
+if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+try{$rows=getDB()->query('SELECT id,status,gols_casa,gols_fora FROM jogos ORDER BY id')->fetchAll();foreach($rows as &$r){$labels=['agendado'=>'<span class="status-badge status-agendado">Agendado</span>','em_andamento'=>'<span class="status-badge status-em_andamento" aria-label="Jogo acontecendo neste momento">AO VIVO</span>','finalizado'=>'<span class="status-badge status-finalizado">Finalizado</span>','adiado'=>'<span class="status-badge status-adiado">Adiado</span>','cancelado'=>'<span class="status-badge status-cancelado">Cancelado</span>'];$r['status_html']=$labels[$r['status']]??htmlspecialchars($r['status'],ENT_QUOTES,'UTF-8');}unset($r);echo json_encode(['jogos'=>$rows],JSON_UNESCAPED_UNICODE);}catch(Throwable $e){error_log($e->getMessage());http_response_code(503);echo json_encode(['erro'=>'Atualização indisponível']);}

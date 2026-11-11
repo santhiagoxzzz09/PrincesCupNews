@@ -27,7 +27,7 @@ if (isLogado() && !isAdmin()) {
     }
 }
 $totalTimesPortal = (int) $pdo
-    ->query("SELECT COUNT(*) FROM times WHERE ativo=1")
+    ->query("SELECT COUNT(*) FROM times")
     ->fetchColumn();
 ?>
 <!DOCTYPE html>
@@ -43,8 +43,11 @@ $totalTimesPortal = (int) $pdo
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="<?= url("css/style.css") ?>">
-    <link rel="stylesheet" href="<?= url("css/pro.css") ?>">
+    <link rel="stylesheet" href="<?= url(
+        "css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"),
+    ) ?>">
     <meta name="description" content="Portal oficial da Princes Cup: notícias, jogos, classificação, equipes e estatísticas.">
+<?= temaCss() ?>
 </head>
 <body class="<?= h($pageClasse) ?>">
 
@@ -69,11 +72,12 @@ $totalTimesPortal = (int) $pdo
 
             <form action="<?= url(
                 "noticias.php",
-            ) ?>" method="get" class="header-search d-none d-lg-flex" role="search">
-                <i class="bi bi-search search-icon"></i>
-                <input type="search" name="q" class="form-control" placeholder="Buscar no portal" value="<?= h(
+            ) ?>" method="get" class="header-search portal-search d-none d-lg-flex" role="search">
+                <i class="bi bi-search search-icon" aria-hidden="true"></i>
+                <input type="search" name="q" class="form-control" placeholder="Buscar notícias" value="<?= h(
                     $_GET["q"] ?? "",
                 ) ?>" aria-label="Buscar notícias">
+                <button type="button" class="search-clear" aria-label="Limpar busca" title="Limpar busca" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                 <button type="submit" class="search-submit">Buscar</button>
             </form>
 
@@ -100,7 +104,7 @@ $totalTimesPortal = (int) $pdo
                                 <a href="<?= url('admin/index.php') ?>"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Painel administrativo</a>
                             <?php else: ?>
                                 <a href="<?= url('perfil.php') ?>"><i class="bi bi-person-gear" aria-hidden="true"></i> Meu perfil</a>
-                                <a href="<?= url('minha-atividade.php') ?>"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Minha atividade</a>
+                                <a href="<?= url('minha-atividade.php') ?>"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Meus comentários</a>
                                 <a href="<?= url('perfil.php#meu-time') ?>"><i class="bi bi-star" aria-hidden="true"></i> Meu time favorito</a>
                                 <a href="<?= url('perfil.php#avatar') ?>"><i class="bi bi-camera" aria-hidden="true"></i> Alterar foto</a>
                             <?php endif; ?>
@@ -125,7 +129,7 @@ $totalTimesPortal = (int) $pdo
 <nav class="site-nav navbar navbar-expand-lg" aria-label="Navegação principal">
     <div class="container">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Abrir menu">
-            <i class="bi bi-list"></i>
+            <i class="bi bi-list" aria-hidden="true"></i><span>Menu</span>
         </button>
         <div class="collapse navbar-collapse" id="navMenu">
             <ul class="navbar-nav me-auto">
@@ -140,7 +144,7 @@ $totalTimesPortal = (int) $pdo
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Jogos"
                     ? "active"
-                    : "" ?>" href="<?= url("jogos.php") ?>">Jogos</a></li>
+                    : "" ?>" href="<?= url("jogos.php") ?>">Jogos e resultados</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Classificação"
                     ? "active"
@@ -156,20 +160,20 @@ $totalTimesPortal = (int) $pdo
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Equipes"
                     ? "active"
-                    : "" ?>" href="<?= url("equipes.php") ?>">Equipes</a></li>
+                    : "" ?>" href="<?= url("equipes.php") ?>">Times</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Sobre"
                     ? "active"
                     : "" ?>" href="<?= url("sobre.php") ?>">Sobre</a></li>
             </ul>
             <div class="nav-meta d-none d-xl-flex">
-                <span>Portal oficial do campeonato</span>
+                <span>Princes Cup · <?= h(APP_SEASON) ?></span>
             </div>
             <form action="<?= url(
                 "noticias.php",
-            ) ?>" method="get" class="d-flex d-lg-none mobile-search mt-3 mb-2">
-                <input type="search" name="q" class="form-control form-control-sm" placeholder="Buscar no portal">
-                <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+            ) ?>" method="get" class="portal-search d-flex d-lg-none mobile-search mt-3 mb-2" role="search">
+                <i class="bi bi-search search-icon" aria-hidden="true"></i><input type="search" name="q" class="form-control" placeholder="Buscar notícias" aria-label="Buscar notícias" value="<?= h(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>">
+                <button type="button" class="search-clear" aria-label="Limpar busca" title="Limpar busca" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button><button type="submit" class="search-submit">Buscar</button>
             </form>
         </div>
     </div>

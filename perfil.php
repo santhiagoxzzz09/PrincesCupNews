@@ -25,23 +25,17 @@ $avatarNovo = null;
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exigirCsrf();
     $nome = trim($_POST["nome"] ?? "");
-    $senhaAtual = $_POST["senha_atual"] ?? "";
-    $senhaNova = $_POST["senha_nova"] ?? "";
-    $senhaConfirmacao = $_POST["senha_confirmacao"] ?? "";
+    $senhaNova = is_string($_POST["senha_nova"] ?? null) ? $_POST["senha_nova"] : "";
+    $senhaConfirmacao = is_string($_POST["senha_confirmacao"] ?? null) ? $_POST["senha_confirmacao"] : "";
     $alterarSenha =
-        $senhaAtual !== "" || $senhaNova !== "" || $senhaConfirmacao !== "";
+        $senhaNova !== "" || $senhaConfirmacao !== "";
 
     if (mb_strlen($nome) < 3 || mb_strlen($nome) > 100) {
         $erro = "O nome deve ter entre 3 e 100 caracteres.";
-    } elseif ($alterarSenha && !$senhaAtual) {
-        $erro = "Informe sua senha atual para definir uma nova.";
-    } elseif (
-        $alterarSenha &&
-        !password_verify($senhaAtual, $usuario["senha"])
-    ) {
-        $erro = "A senha atual está incorreta.";
     } elseif ($alterarSenha && mb_strlen($senhaNova) < 8) {
         $erro = "A nova senha deve ter pelo menos 8 caracteres.";
+    } elseif ($alterarSenha && strlen($senhaNova) > 72) {
+        $erro = "A nova senha é muito longa. Escolha uma senha menor.";
     } elseif ($alterarSenha && $senhaNova !== $senhaConfirmacao) {
         $erro = "A confirmação da nova senha não coincide.";
     } else {
@@ -130,11 +124,12 @@ require_once "includes/header.php";
         <div class="breadcrumb-pc"><a href="index.php">Início</a><span class="sep">/</span><span>Meu perfil</span></div>
         <span class="page-kicker">Conta</span>
         <h1>Meu perfil</h1>
-        <p>Atualize seus dados e mantenha sua conta protegida.</p>
+        <p>Altere seu nome, foto e senha. Mais abaixo, escolha ou troque seu time favorito.</p>
     </div>
 </section>
 
 <div class="container section-spacing page-shell-pro profile-page-shell">
+<nav class="simple-section-nav" aria-label="Atalhos do perfil"><a href="#dados-perfil">Nome e foto</a><a href="#alterar-senha">Alterar senha</a><a href="#meu-time">Meu time favorito</a><a href="minha-atividade.php">Meus comentários</a></nav>
     <?php if (
         $erro
     ): ?><div class="alert alert-danger profile-alert"><i class="bi bi-exclamation-circle"></i> <?= h(
@@ -144,7 +139,7 @@ require_once "includes/header.php";
     <form method="post" action="perfil.php" enctype="multipart/form-data" class="profile-form">
         <?= inputCsrf() ?>
         <section class="profile-panel profile-identity-panel">
-            <div class="profile-panel-heading"><span class="eyebrow">Dados da conta</span><h2>Informações pessoais</h2></div>
+            <div class="profile-panel-heading" id="dados-perfil"><span class="eyebrow">Dados da conta</span><h2>Informações pessoais</h2></div>
             <div class="profile-identity-layout">
                 <div class="profile-avatar-column">
                     <div class="profile-avatar-preview">
@@ -185,10 +180,9 @@ require_once "includes/header.php";
             </div>
         </section>
 
-        <section class="profile-panel profile-password-panel">
-            <div class="profile-panel-heading"><span class="eyebrow">Segurança</span><h2>Alterar senha</h2><p>Deixe em branco se não quiser trocar sua senha agora.</p></div>
+        <section class="profile-panel profile-password-panel" id="alterar-senha">
+            <div class="profile-panel-heading"><span class="eyebrow">Segurança</span><h2>Alterar senha</h2><p>Digite a nova senha e repita para confirmar. Deixe os dois campos em branco para manter sua senha.</p></div>
             <div class="profile-password-grid">
-                <div><label for="senha_atual" class="form-label">Senha atual</label><input type="password" class="form-control" id="senha_atual" name="senha_atual" autocomplete="current-password"></div>
                 <div><label for="senha_nova" class="form-label">Nova senha</label><input type="password" class="form-control" id="senha_nova" name="senha_nova" minlength="8" autocomplete="new-password"><small class="profile-help">Pelo menos 8 caracteres.</small></div>
                 <div><label for="senha_confirmacao" class="form-label">Confirmar nova senha</label><input type="password" class="form-control" id="senha_confirmacao" name="senha_confirmacao" minlength="8" autocomplete="new-password"></div>
             </div>

@@ -1,53 +1,54 @@
-# Recuperação de senha por e-mail
+# Recuperação de senha por e-mail (PHPMailer)
 
-O fluxo está implementado para leitores e administradores. O envio fica desativado até você informar uma conta SMTP válida. As credenciais dependem do seu provedor de e-mail e não acompanham o projeto.
+A pessoa clica em **Esqueci minha senha**, digita o e-mail cadastrado e recebe um **link** para criar uma nova senha. Funciona para leitores e administradores (o sistema procura o e-mail nas duas tabelas).
 
-## Configuração no XAMPP
+## Como funciona
 
-1. Com o MySQL iniciado, execute `ATUALIZAR_PROJETO.bat`. Essa rotina adiciona as tabelas necessárias, preservando seus cadastros.
-2. Copie `includes/email-config.exemplo.php` para `includes/email-config.local.php`.
-3. Abra a cópia em um editor e preencha:
+1. `esqueci-senha.php` recebe o e-mail. Se existir conta ativa com ele, o sistema gera um token aleatório de 64 caracteres e envia o link `redefinir-senha.php?token=...` com o **PHPMailer** (pasta `vendor/phpmailer`, versão 7.1.1).
+2. No banco (`recuperacoes_senha`) fica só o **SHA-256** do token, nunca o token puro.
+3. O link vale **30 minutos**, funciona **uma única vez** e deixa de valer se a senha da conta mudar. Pedir um link novo invalida os anteriores.
+4. Ao abrir o link, o token sai da barra de endereço (fica só na sessão), e a pessoa escolhe a nova senha com medidor de força.
+5. A mensagem na tela é sempre a mesma, exista ou não a conta, para que ninguém descubra quais e-mails estão cadastrados.
 
-| Campo | O que informar |
-| --- | --- |
-| `enabled` | `true` depois de concluir a configuração |
-| `app_url` | Endereço fixo do portal, sem barra final. Exemplo local: `http://localhost/PrincesCupNews` |
-| `host` | Servidor SMTP fornecido pelo seu provedor |
-| `port` | Porta SMTP, normalmente 587 para STARTTLS ou 465 para TLS implícito |
-| `security` | `tls` para STARTTLS; `ssl` para TLS implícito, conforme o provedor |
-| `username` | Usuário SMTP, frequentemente o e-mail completo |
-| `password` | Credencial SMTP ou senha de aplicativo fornecida pelo provedor |
-| `from` | E-mail remetente autorizado pelo provedor |
-| `from_name` | Nome apresentado ao destinatário |
+Limites: 3 pedidos por e-mail e 20 por IP a cada 15 minutos; 30 aberturas do link por IP a cada 15 minutos.
 
-4. Confirme que a extensão OpenSSL está habilitada no PHP do XAMPP. Caso altere o `php.ini`, reinicie o Apache.
-5. Abra o login, clique em **Esqueci minha senha**, escolha o tipo correto de conta e use o e-mail da sua própria conta de teste.
-6. Confira a caixa de entrada e o spam. Abra o link e escolha uma nova senha. O link dura 30 minutos e só pode ser usado uma vez.
+Não há tabela nova: usa `recuperacoes_senha` e `limites_recuperacao` (`banco/atualizar_recuperacao.sql`, aplicado pelo `ATUALIZAR_PROJETO.bat`).
 
-A opção `app_url` não é lida do cabeçalho enviado pelo visitante. No servidor público, use HTTPS e o domínio real. `localhost` só funciona no computador onde o portal está instalado; para testar o link em outro dispositivo, é necessário publicar o portal em um endereço HTTPS acessível.
+## Configurar com Gmail (XAMPP)
 
-## Credenciais e publicação
+1. Ative a **verificação em duas etapas** na sua Conta Google.
+2. Abra https://myaccount.google.com/apppasswords e crie uma **senha de app** (16 letras).
+3. Edite `includes/email-config.local.php`:
+   - `username` e `from`: seu Gmail
+   - `password`: a senha de app, sem espaços
+   - `app_url`: `http://localhost/PrincesCupNews` (endereço usado dentro do link)
+4. Garanta que a extensão **openssl** esteja ativa no `C:\xampp\php\php.ini` (`extension=openssl`) e reinicie o Apache.
+5. Teste em **Esqueci minha senha**. Confira também o spam.
 
-- Não compartilhe `email-config.local.php` nem inclua o arquivo em ZIPs para terceiros. Ele está no `.gitignore`, e o Apache bloqueia o acesso direto por `.htaccess`.
-- Não desative a validação do certificado TLS. Em caso de erro de certificado, configure o arquivo de autoridades certificadoras no `php.ini` ou corrija o certificado do servidor SMTP.
-- Em hospedagem, também é possível usar variáveis de ambiente: `PCN_MAIL_ENABLED`, `PCN_MAIL_APP_URL`, `PCN_MAIL_HOST`, `PCN_MAIL_PORT`, `PCN_MAIL_SECURITY`, `PCN_MAIL_USERNAME`, `PCN_MAIL_PASSWORD`, `PCN_MAIL_FROM` e `PCN_MAIL_FROM_NAME`. Elas prevalecem sobre o arquivo local.
-- Use um remetente autorizado. Regras do provedor, autenticação do domínio e filtros de spam podem afetar a entrega.
+Enquanto os campos `SEU-EMAIL` e `SENHA-DE-APP` não forem trocados, a página avisa que o envio não está configurado.
 
-## Se o e-mail não chegar
+## Testar sem enviar e-mail de verdade
 
-O formulário não informa se a conta existe. Confira o endereço e o tipo de conta, veja o spam e aguarde 15 minutos antes de repetir muitos pedidos. No servidor, confira o log de erros do PHP: falhas de envio produzem uma mensagem genérica, sem senha SMTP, destinatário ou token. Confira também host, porta, TLS e credencial do provedor.
+Em `includes/email-config.local.php`, troque `'provider' => 'smtp'` por `'provider' => 'arquivo'`. Cada e-mail é salvo como `.html` na pasta `emails-teste/`. Abra o arquivo no navegador e clique em **Criar nova senha**. Útil para a apresentação do TCC sem depender da internet. A pasta é bloqueada para acesso pelo navegador via `.htaccess`.
 
-Há um limite de três pedidos por e-mail/tipo e vinte por IP a cada quinze minutos. Um novo link enviado invalida os anteriores. Contas desativadas não recebem recuperação; a troca não reativa nem promove contas.
+## Outras opções
 
-A recuperação administrativa local por `CONFIGURAR_ADMIN.bat` continua disponível no computador do XAMPP.
+- **Outro SMTP** (Outlook, hospedagem): ajuste `host`, `port` e `security` (`tls` na 587, `ssl` na 465).
+- **Resend (API)**: `provider` = `resend` e preencha `api_key`.
+- **Hospedagem**: prefira variáveis de ambiente `PCN_MAIL_ENABLED`, `PCN_MAIL_PROVIDER`, `PCN_MAIL_APP_URL`, `PCN_MAIL_HOST`, `PCN_MAIL_PORT`, `PCN_MAIL_SECURITY`, `PCN_MAIL_USERNAME`, `PCN_MAIL_PASSWORD`, `PCN_MAIL_FROM`, `PCN_MAIL_FROM_NAME`. Elas prevalecem sobre o arquivo. Em servidor público, `app_url` precisa ser HTTPS.
 
-## Implementação e limites
+## Segurança
 
-- PHPMailer 7.1.1 está incluído em `vendor/phpmailer`, com licença LGPL. Não é preciso instalar Composer para usar o pacote.
-- Tokens aleatórios de 32 bytes; somente o SHA-256 fica no banco. O token também é vinculado à senha atual, e a troca ocorre em transação.
-- As sessões são vinculadas à senha atual: após a redefinição, uma sessão antiga perde acesso na próxima requisição. A instalação desta edição também pede novo login a quem estava com uma sessão da versão anterior.
-- O token sai da URL após abrir o link e fica na sessão de redefinição. A página usa `no-store` e `no-referrer`. Configure o servidor público para evitar retenção de tokens em logs de acesso.
-- A resposta é genérica; há um tempo mínimo para reduzir diferenças em respostas rápidas. O SMTP é síncrono: latências longas ainda podem criar diferenças de tempo. Para produção com maior tráfego, recomenda-se uma fila de envio, além de monitoramento e limites globais.
-- O envio foi validado com um servidor SMTP local usando TLS e certificado verificado. A entrega por um provedor real depende da configuração acima e não foi testada com uma conta sua.
+- Nunca compartilhe `email-config.local.php` (está no `.gitignore` e bloqueado pelo `.htaccess`).
+- Falhas de envio vão para o log de erros do PHP sem expor destinatário, token ou senha.
+- A validação do certificado TLS permanece ativa.
 
-Referências técnicas: [PHPMailer](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.1.1) e [OWASP — Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
+## Testes
+
+```
+php tests/recuperacao.php
+```
+
+15 verificações: formato do token, hash no banco, expiração, uso único, conta inativa, senha curta/longa, invalidação dos outros links e vínculo com a senha anterior.
+
+Referências: [PHPMailer](https://github.com/PHPMailer/PHPMailer) · [OWASP — Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)

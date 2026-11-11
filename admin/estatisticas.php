@@ -7,11 +7,19 @@
 require_once __DIR__ . "/../includes/config.php";
 require_once "../includes/db.php";
 require_once "../includes/functions.php";
+require_once __DIR__ . "/../includes/icones-esporte.php";
 require_once "../includes/auth.php";
 requireAdmin();
+if (
+    $_SERVER["REQUEST_METHOD"] !== "POST" &&
+    in_array($_GET["aba"] ?? "", ["gols", "assistencias"], true)
+) {
+    header("Location: sumula.php");
+    exit;
+}
 
 $pdo = getDB();
-$aba = $_GET["aba"] ?? "gols";
+$aba = "cartoes";
 $erro = "";
 
 // Dados para selects
@@ -51,19 +59,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $pdo->prepare("DELETE FROM artilheiros WHERE id=?")->execute([
             (int) $_POST["id"],
         ]);
-        redirecionar("estatisticas.php?aba=gols", "Registro removido!");
+        redirecionar("estatisticas.php#gols", "Registro removido!");
     }
     if ($postAcao === "excluir_assist") {
         $pdo->prepare("DELETE FROM assistencias WHERE id=?")->execute([
             (int) $_POST["id"],
         ]);
-        redirecionar("estatisticas.php?aba=assistencias", "Registro removido!");
+        redirecionar("estatisticas.php#assistencias", "Registro removido!");
     }
     if ($postAcao === "excluir_cartao") {
         $pdo->prepare("DELETE FROM cartoes WHERE id=?")->execute([
             (int) $_POST["id"],
         ]);
-        redirecionar("estatisticas.php?aba=cartoes", "Registro removido!");
+        redirecionar("estatisticas.php#cartoes", "Registro removido!");
     }
 
     if (
@@ -76,12 +84,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         try {
             salvarEstatistica($pdo, $postAcao, $_POST);
             $destino = [
-                "salvar_gol" => "gols",
-                "salvar_assist" => "assistencias",
-                "salvar_cartao" => "cartoes",
+                "salvar_gol" => "#gols",
+                "salvar_assist" => "#assistencias",
+                "salvar_cartao" => "#cartoes",
             ][$postAcao];
             redirecionar(
-                "estatisticas.php?aba=" . $destino,
+                "estatisticas.php" . $destino,
                 "Registro salvo e validado com a partida.",
             );
         } catch (InvalidArgumentException $e) {
@@ -141,6 +149,20 @@ $listaCartoes = $pdo
 ",
     )
     ->fetchAll();
+$totalAmarelos = count(array_filter(
+    $listaCartoes,
+    fn($cartao) => $cartao["tipo"] === "amarelo",
+));
+$totalVermelhos = count(array_filter(
+    $listaCartoes,
+    fn($cartao) => $cartao["tipo"] === "vermelho",
+));
+$totalSegundosAmarelos = count(array_filter(
+    $listaCartoes,
+    fn($cartao) => $cartao["tipo"] === "amarelo_vermelho",
+));
+$totalGols = array_sum(array_column($listaGols, "gols"));
+$totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -155,9 +177,12 @@ $listaCartoes = $pdo
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/pro.css">
+    <link rel="stylesheet" href="<?= url(
+        "css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"),
+    ) ?>">
+<?= temaCss() ?>
 </head>
-<body>
+<body class="admin-stats-page">
 <div id="sidebarOverlay"></div>
 <div class="admin-layout">
     <?php include "includes/sidebar.php"; ?>
@@ -175,42 +200,35 @@ $listaCartoes = $pdo
         <div class="admin-page-content">
             <?= flashMsg() ?>
             <?php if ($erro): ?>
-                <div class="alert alert-danger"><?= h($erro) ?></div>
+                <div class="alert alert-danger" role="alert"><?= h($erro) ?></div>
             <?php endif; ?>
 
-            <!-- Abas -->
-            <ul class="nav nav-tabs mb-4" style="border-bottom:2px solid var(--borda);">
-                <li class="nav-item">
-                    <a class="nav-link fw-600 <?= $aba === "gols"
-                        ? "active"
-                        : "" ?>"
-                       href="estatisticas.php?aba=gols">
-                        <i class="bi bi-activity me-1"></i> Gols (<?= count(
-                            $listaGols,
-                        ) ?>)
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link fw-600 <?= $aba === "assistencias"
-                        ? "active"
-                        : "" ?>"
-                       href="estatisticas.php?aba=assistencias">
-                        <i class="bi bi-diagram-3 me-1"></i> Assistências (<?= count(
-                            $listaAssist,
-                        ) ?>)
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link fw-600 <?= $aba === "cartoes"
-                        ? "active"
-                        : "" ?>"
-                       href="estatisticas.php?aba=cartoes">
-                        <i class="bi bi-square me-1"></i> Cartões (<?= count(
-                            $listaCartoes,
-                        ) ?>)
-                    </a>
-                </li>
-            </ul>
+            <section class="admin-page-intro statistics-intro">
+                <div>
+                    <span class="statistics-eyebrow">CONTROLE DISCIPLINAR</span>
+                    <h1>Cartões da temporada</h1>
+                    <p>Registre advertências e expulsões e acompanhe os cartões lançados nas partidas.</p>
+                </div>
+                <div class="statistics-total">
+                    <span class="statistics-total-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span><strong><?= count($listaCartoes) ?></strong> registros</span>
+                </div>
+            </section>
+
+            <section class="statistics-summary" aria-label="Resumo dos cartões">
+                <article class="statistics-summary-card">
+                    <span class="statistics-summary-icon yellow"><span class="statistics-card-illustration yellow" aria-hidden="true"><i></i></span></span>
+                    <div><small>Cartões amarelos</small><strong><?= $totalAmarelos ?></strong></div>
+                </article>
+                <article class="statistics-summary-card">
+                    <span class="statistics-summary-icon red"><span class="statistics-card-illustration red" aria-hidden="true"><i></i></span></span>
+                    <div><small>Cartões vermelhos</small><strong><?= $totalVermelhos ?></strong></div>
+                </article>
+                <article class="statistics-summary-card">
+                    <span class="statistics-summary-icon second-yellow"><span class="statistics-card-illustration second-yellow" aria-hidden="true"><i></i></span></span>
+                    <div><small>2º amarelo</small><strong><?= $totalSegundosAmarelos ?></strong></div>
+                </article>
+            </section>
 
             <!-- Select de jogadores reutilizável -->
             <?php
@@ -219,9 +237,12 @@ $listaCartoes = $pdo
                 array $jogadores,
                 string $name = "jogador_id",
                 string $selecionado = "",
+                string $id = "",
             ): string {
                 $html =
-                    '<select class="form-select" name="' .
+                    '<select class="form-select"' .
+                    ($id !== "" ? ' id="' . $id . '"' : "") .
+                    ' name="' .
                     $name .
                     '" required>';
                 $html .= '<option value="">Selecione o jogador...</option>';
@@ -257,9 +278,12 @@ $listaCartoes = $pdo
                 return $html;
             }
 
-            function selectJogos(array $jogos): string
+            function selectJogos(array $jogos, string $id = ""): string
             {
-                $html = '<select class="form-select" name="jogo_id" required>';
+                $html =
+                    '<select class="form-select"' .
+                    ($id !== "" ? ' id="' . $id . '"' : "") .
+                    ' name="jogo_id" required>';
                 $html .= '<option value="">Selecione uma partida</option>';
                 foreach ($jogos as $j) {
                     $label =
@@ -284,14 +308,19 @@ $listaCartoes = $pdo
             }
             ?>
 
-            <!-- ── ABA GOLS ──────────────────────────────────── -->
             <?php if ($aba === "gols"): ?>
+            <section class="statistics-group" id="gols">
+                <header class="statistics-section-heading">
+                    <span class="statistics-section-icon goals"><?= iconeEsporte('bola') ?></span>
+                    <div><h2>Gols e artilharia</h2><p>Registre os gols da partida e confira os lançamentos.</p></div>
+                </header>
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="card">
-                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-activity"></i></div> Registrar Gol</div>
+                    <div class="card statistics-form-card">
+                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-plus-lg"></i></div><span>Registrar gol</span></div>
                         <div class="card-body">
-                            <form method="post" action="estatisticas.php?aba=gols">
+                            <p class="statistics-form-hint">Informe o jogador, a partida, a quantidade e o tipo de gol.</p>
+                            <form method="post" action="estatisticas.php#gols">
                     <?= inputCsrf() ?>
                                 <input type="hidden" name="acao" value="salvar_gol">
                                 <div class="mb-3">
@@ -323,10 +352,14 @@ $listaCartoes = $pdo
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <div class="card" style="overflow:hidden;">
+                    <div class="card statistics-table-card">
+                        <div class="statistics-table-heading">
+                            <div><h2>Gols registrados</h2><p>Artilheiros e ocorrências cadastradas</p></div>
+                            <span><?= count($listaGols) ?> registros</span>
+                        </div>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0" style="font-size:.85rem;">
-                                <thead style="background:var(--azul);color:#fff;">
+                            <table class="table table-hover mb-0 statistics-table">
+                                <thead>
                                     <tr>
                                         <th class="px-3 py-2">Jogador</th>
                                         <th class="py-2">Time</th>
@@ -377,7 +410,11 @@ $listaCartoes = $pdo
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <tr><td colspan="6" class="text-center py-4 text-muted">Nenhum gol registrado.</td></tr>
+                                        <tr><td colspan="6" class="statistics-empty">
+                                            <span><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+                                            <strong>Nenhum gol registrado</strong>
+                                            <small>Os gols adicionados aparecerão nesta lista.</small>
+                                        </td></tr>
                                     <?php endif; ?>
                                 </tbody>
                             </table>
@@ -385,15 +422,21 @@ $listaCartoes = $pdo
                     </div>
                 </div>
             </div>
+            </section>
 
-            <!-- ── ABA ASSISTÊNCIAS ──────────────────────────── -->
             <?php elseif ($aba === "assistencias"): ?>
+            <section class="statistics-group" id="assistencias">
+                <header class="statistics-section-heading">
+                    <span class="statistics-section-icon assists"><?= iconeEsporte('assistencia') ?></span>
+                    <div><h2>Assistências</h2><p>Registre os passes para gol e confira os lançamentos.</p></div>
+                </header>
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="card">
-                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-diagram-3"></i></div> Registrar Assistência</div>
+                    <div class="card statistics-form-card">
+                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-plus-lg"></i></div><span>Registrar assistência</span></div>
                         <div class="card-body">
-                            <form method="post" action="estatisticas.php?aba=assistencias">
+                            <p class="statistics-form-hint">Selecione o jogador e a partida e informe a quantidade.</p>
+                            <form method="post" action="estatisticas.php#assistencias">
                     <?= inputCsrf() ?>
                                 <input type="hidden" name="acao" value="salvar_assist">
                                 <div class="mb-3">
@@ -416,10 +459,14 @@ $listaCartoes = $pdo
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <div class="card" style="overflow:hidden;">
+                    <div class="card statistics-table-card">
+                        <div class="statistics-table-heading">
+                            <div><h2>Assistências registradas</h2><p>Jogadores e partidas com assistência</p></div>
+                            <span><?= count($listaAssist) ?> registros</span>
+                        </div>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0" style="font-size:.85rem;">
-                                <thead style="background:var(--azul);color:#fff;">
+                            <table class="table table-hover mb-0 statistics-table">
+                                <thead>
                                     <tr>
                                         <th class="px-3 py-2">Jogador</th>
                                         <th class="py-2">Time</th>
@@ -432,31 +479,18 @@ $listaCartoes = $pdo
                                     <?php if ($listaAssist): ?>
                                         <?php foreach ($listaAssist as $a): ?>
                                             <tr>
-                                                <td class="px-3 py-2 fw-700"><?= h(
-                                                    $a["apelido"] ?:
-                                                    $a["jog_nome"],
-                                                ) ?></td>
-                                                <td class="py-2 text-muted"><?= h(
-                                                    $a["time_nome"],
-                                                ) ?></td>
-                                                <td class="py-2 text-center fw-800" style="color:var(--azul);"><?= $a[
-                                                    "quantidade"
-                                                ] ?></td>
+                                                <td class="px-3 py-2 fw-700"><?= h($a["apelido"] ?: $a["jog_nome"]) ?></td>
+                                                <td class="py-2 text-muted"><?= h($a["time_nome"]) ?></td>
+                                                <td class="py-2 text-center fw-800" style="color:var(--azul);"><?= $a["quantidade"] ?></td>
                                                 <td class="py-2 d-none d-md-table-cell text-muted" style="font-size:.78rem;">
-                                                    <?= $a["sigla_casa"]
-                                                        ? "Rd.{$a["rodada"]} {$a["sigla_casa"]}×{$a["sigla_fora"]}"
-                                                        : "—" ?>
+                                                    <?= $a["sigla_casa"] ? "Rd.{$a["rodada"]} {$a["sigla_casa"]}×{$a["sigla_fora"]}" : "—" ?>
                                                 </td>
                                                 <td class="py-2 text-center">
                                                     <form method="post">
-                    <?= inputCsrf() ?>
+                                                        <?= inputCsrf() ?>
                                                         <input type="hidden" name="acao" value="excluir_assist">
-                                                        <input type="hidden" name="id"   value="<?= $a[
-                                                            "id"
-                                                        ] ?>">
-                                                        <button type="submit" class="btn btn-xs btn-outline-danger"
-                                                                style="padding:2px 7px;font-size:.72rem;"
-                                                                data-confirm="Remover esta assistência?">
+                                                        <input type="hidden" name="id" value="<?= $a["id"] ?>">
+                                                        <button type="submit" class="btn btn-xs btn-outline-danger" style="padding:2px 7px;font-size:.72rem;" data-confirm="Remover esta assistência?">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
                                                     </form>
@@ -464,7 +498,11 @@ $listaCartoes = $pdo
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <tr><td colspan="5" class="text-center py-4 text-muted">Nenhuma assistência registrada.</td></tr>
+                                        <tr><td colspan="5" class="statistics-empty">
+                                            <span><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+                                            <strong>Nenhuma assistência registrada</strong>
+                                            <small>As assistências adicionadas aparecerão nesta lista.</small>
+                                        </td></tr>
                                     <?php endif; ?>
                                 </tbody>
                             </table>
@@ -472,15 +510,21 @@ $listaCartoes = $pdo
                     </div>
                 </div>
             </div>
+            </section>
 
-            <!-- ── ABA CARTÕES ───────────────────────────────── -->
-            <?php elseif ($aba === "cartoes"): ?>
-            <div class="row g-4">
+            <?php else: ?>
+            <section class="statistics-group" id="cartoes">
+                <header class="statistics-section-heading">
+                    <span class="statistics-section-icon cards" aria-hidden="true"><span class="statistics-inline-card-stack"><i></i><i></i></span></span>
+                    <div><h2>Cartões</h2><p>Registre advertências e expulsões por partida.</p></div>
+                </header>
+            <div class="row g-4 statistics-layout">
                 <div class="col-lg-4">
-                    <div class="card">
-                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-square"></i></div> Registrar Cartão</div>
+                    <div class="card statistics-form-card">
+                        <div class="card-header-pc"><span class="statistics-register-mark" aria-hidden="true"><i class="statistics-register-card"></i><b>+</b></span><span>Registrar cartão</span></div>
                         <div class="card-body">
-                            <form method="post" action="estatisticas.php?aba=cartoes">
+                            <p class="statistics-form-hint">Selecione o jogador, a partida e o tipo de cartão.</p>
+                            <form method="post" action="estatisticas.php#cartoes">
                     <?= inputCsrf() ?>
                                 <input type="hidden" name="acao" value="salvar_cartao">
                                 <div class="mb-3">
@@ -494,9 +538,9 @@ $listaCartoes = $pdo
                                 <div class="mb-3">
                                     <label class="form-label">Tipo de cartão</label>
                                     <select class="form-select" name="tipo">
-                                        <option value="amarelo">🟨 Amarelo</option>
-                                        <option value="vermelho">🟥 Vermelho</option>
-                                        <option value="amarelo_vermelho">🟨🟥 Amarelo+Vermelho (2º amarelo)</option>
+                                        <option value="amarelo">Amarelo</option>
+                                        <option value="vermelho">Vermelho</option>
+                                        <option value="amarelo_vermelho">Amarelo + vermelho (2º amarelo)</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">
@@ -512,10 +556,14 @@ $listaCartoes = $pdo
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <div class="card" style="overflow:hidden;">
+                    <div class="card statistics-table-card">
+                        <div class="statistics-table-heading">
+                            <div><h2>Cartões registrados</h2><p>Advertências e expulsões cadastradas</p></div>
+                            <span><?= count($listaCartoes) ?> registros</span>
+                        </div>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0" style="font-size:.85rem;">
-                                <thead style="background:var(--azul);color:#fff;">
+                            <table class="table table-hover mb-0 statistics-table">
+                                <thead>
                                     <tr>
                                         <th class="px-3 py-2">Jogador</th>
                                         <th class="py-2">Time</th>
@@ -537,16 +585,15 @@ $listaCartoes = $pdo
                                                     $c["time_nome"],
                                                 ) ?></td>
                                                 <td class="py-2 text-center">
-                                                    <?php
-                                                    $icon = match ($c["tipo"]) {
-                                                        "amarelo" => "🟨",
-                                                        "vermelho" => "🟥",
-                                                        "amarelo_vermelho"
-                                                            => "🟨🟥",
-                                                        default => "—",
-                                                    };
-                                                    echo $icon;
-                                                    ?>
+                                                    <?php if ($c["tipo"] === "amarelo"): ?>
+                                                        <span class="statistics-card-type yellow"><span class="statistics-inline-card yellow" aria-hidden="true"></span> Amarelo</span>
+                                                    <?php elseif ($c["tipo"] === "vermelho"): ?>
+                                                        <span class="statistics-card-type red"><span class="statistics-inline-card red" aria-hidden="true"></span> Vermelho</span>
+                                                    <?php elseif ($c["tipo"] === "amarelo_vermelho"): ?>
+                                                        <span class="statistics-card-type second-yellow"><span class="statistics-inline-card-stack" aria-hidden="true"><i></i><i></i></span> 2º amarelo</span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted">—</span>
+                                                    <?php endif; ?>
                                                 </td>
                                                 <td class="py-2 text-center text-muted">
                                                     <?= $c["minuto"]
@@ -575,7 +622,11 @@ $listaCartoes = $pdo
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <tr><td colspan="6" class="text-center py-4 text-muted">Nenhum cartão registrado.</td></tr>
+                                        <tr><td colspan="6" class="statistics-empty">
+                                            <span><i class="bi bi-card-list" aria-hidden="true"></i></span>
+                                            <strong>Nenhum cartão registrado</strong>
+                                            <small>Os cartões adicionados aparecerão nesta lista.</small>
+                                        </td></tr>
                                     <?php endif; ?>
                                 </tbody>
                             </table>
@@ -583,12 +634,13 @@ $listaCartoes = $pdo
                     </div>
                 </div>
             </div>
+            </section>
             <?php endif; ?>
 
         </div>
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
 </body>
 </html>

@@ -45,7 +45,10 @@ $ultJogos = $pdo
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/pro.css">
+    <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
+        __DIR__ . "/../css/pro.css",
+    ) ?>">
+<?= temaCss() ?>
 </head>
 <body>
 <div id="sidebarOverlay"></div>
@@ -55,7 +58,7 @@ $ultJogos = $pdo
         <div class="admin-topbar">
             <div class="d-flex align-items-center gap-3">
                 <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-                <h5 class="mb-0 fw-700">Dashboard</h5>
+                <h5 class="mb-0 fw-700">Painel Admin</h5>
             </div>
             <div class="d-flex align-items-center gap-3">
                 <a href="../index.php" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-globe"></i> Ver Portal</a>
@@ -193,6 +196,6 @@ $ultJogos = $pdo
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
 </body>
 </html>

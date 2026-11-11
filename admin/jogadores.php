@@ -182,7 +182,10 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/pro.css">
+    <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
+        __DIR__ . "/../css/pro.css",
+    ) ?>">
+<?= temaCss() ?>
 </head>
 <body>
 <div id="sidebarOverlay"></div>
@@ -297,7 +300,7 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
 
                             <!-- Apelido -->
                             <div class="col-md-6">
-                                <label class="form-label">Apelido / Nome de guerra</label>
+                                <label class="form-label">Apelido</label>
                                 <input type="text" class="form-control" name="apelido" maxlength="60"
                                        value="<?= h(
                                            $jogador["apelido"] ?? "",
@@ -374,21 +377,37 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
             <!-- ── LISTAGEM ───────────────────────────────────── -->
 
             <!-- Filtro por time -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <a href="jogadores.php" class="rodada-btn <?= !$timeId
+            <?php
+            $timeFiltroNome = "Todas as equipes";
+            foreach ($times as $timeFiltro) {
+                if ($timeId === (int) $timeFiltro["id"]) {
+                    $timeFiltroNome = $timeFiltro["nome"];
+                    break;
+                }
+            }
+            ?>
+            <nav class="admin-table-filters mb-4" aria-label="Filtrar jogadores por equipe">
+                <div class="admin-table-filters-heading">
+                    <span class="admin-table-filters-icon"><i class="bi bi-funnel"></i></span>
+                    <span class="admin-table-filters-label">Filtrar jogadores<span>Escolha uma equipe para refinar a lista</span></span>
+                    <span class="admin-table-filters-current"><?= h($timeFiltroNome) ?></span>
+                </div>
+                <div class="admin-table-filter-options">
+                <a href="jogadores.php" class="admin-table-filter-option <?= !$timeId
                     ? "ativo"
-                    : "" ?>">
+                    : "" ?>" <?= !$timeId ? 'aria-current="page"' : "" ?>>
                     Todos os times
                 </a>
                 <?php foreach ($times as $t): ?>
                     <a href="jogadores.php?time_id=<?= $t["id"] ?>"
-                       class="rodada-btn <?= $timeId === (int) $t["id"]
+                       class="admin-table-filter-option <?= $timeId === (int) $t["id"]
                            ? "ativo"
-                           : "" ?>">
+                           : "" ?>" <?= $timeId === (int) $t["id"] ? 'aria-current="page"' : "" ?>>
                         <?= h($t["sigla"]) ?>
                     </a>
                 <?php endforeach; ?>
-            </div>
+                </div>
+            </nav>
 
             <?php if ($porTime): ?>
                 <?php foreach ($porTime as $nomeTime => $jogadores): ?>
@@ -406,7 +425,7 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
 
                         <div class="card" style="overflow:hidden;">
                             <div class="table-responsive">
-                                <table class="table table-hover mb-0" style="font-size:.88rem;">
+                                <table class="table table-hover mb-0 admin-players-table" style="font-size:.88rem;">
                                     <thead style="background:rgba(26,39,68,.07);">
                                         <tr>
                                             <th class="px-3 py-2" style="width:44px;">#</th>
@@ -479,20 +498,7 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
                                                     </div>
                                                 </td>
                                                 <td class="py-2 d-none d-md-table-cell">
-                                                    <?php $corPos = match (
-                                                        $jog["posicao"]
-                                                    ) {
-                                                        "Goleiro" => "warning",
-                                                        "Zagueiro",
-                                                        "Lateral"
-                                                            => "primary",
-                                                        "Volante",
-                                                        "Meia"
-                                                            => "info",
-                                                        "Atacante" => "danger",
-                                                        default => "secondary",
-                                                    }; ?>
-                                                    <span class="badge bg-<?= $corPos ?>"><?= h(
+                                                    <span class="badge player-position-badge"><?= h(
     $jog["posicao"],
 ) ?></span>
                                                 </td>
@@ -561,6 +567,6 @@ $posicoes = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
 </body>
 </html>

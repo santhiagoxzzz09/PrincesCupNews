@@ -27,14 +27,14 @@
                         <li><a href="<?= url(
                             "noticias.php",
                         ) ?>">Notícias</a></li>
-                        <li><a href="<?= url("equipes.php") ?>">Equipes</a></li>
+                        <li><a href="<?= url("equipes.php") ?>">Times</a></li>
                         <li><a href="<?= url("sobre.php") ?>">Sobre</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 col-md-6 col-6">
                     <h6 class="footer-title">Campeonato</h6>
                     <ul class="footer-links">
-                        <li><a href="<?= url("jogos.php") ?>">Jogos</a></li>
+                        <li><a href="<?= url("jogos.php") ?>">Jogos e resultados</a></li>
                         <li><a href="<?= url(
                             "classificacao.php",
                         ) ?>">Classificação</a></li>
@@ -49,7 +49,9 @@
                         <div class="info-item"><i class="bi bi-calendar-event"></i><span>Temporada <strong><?= h(
                             APP_SEASON,
                         ) ?></strong></span></div>
-                        <div class="info-item"><i class="bi bi-people-fill"></i><span><strong><?= (int) $totalTimesPortal ?> times</strong> participantes</span></div>
+                        <div class="info-item"><i class="bi bi-people-fill"></i><span><strong><?= (int) $totalTimesPortal ?> <?= $totalTimesPortal === 1
+                            ? "time"
+                            : "times" ?></strong> participantes</span></div>
                         <div class="info-item"><i class="bi bi-geo-alt-fill"></i><span><?= h(
                             APP_CITY,
                         ) ?></span></div>
@@ -73,6 +75,8 @@
     </div>
 </footer>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="<?= url("js/main.js") ?>"></script>
+<script src="<?= url(
+    "js/main.js?v=" . filemtime(__DIR__ . "/../js/main.js"),
+) ?>"></script>
 </body>
 </html>

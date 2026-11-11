@@ -87,10 +87,10 @@ No diagrama, “participa” resume as duas chaves estrangeiras de jogos: casa e
 | --- | --- | --- |
 | Visitante | Buscar notícia | Lista de publicações correspondentes, ou estado vazio |
 | Visitante | Abrir equipe | Escudo, posição, elenco e partidas |
-| Leitor | Atualizar perfil | Nome e avatar alterados; senha exige senha atual |
+| Leitor | Atualizar perfil | Nome e avatar alterados; senha exige nova senha e confirmação em sessão autenticada |
 | Editor | Publicar notícia | Conteúdo validado e disponibilizado no portal |
 | Moderador | Encerrar partida | Placar salvo; classificação recalculada |
-| Moderador | Registrar gol | Atleta e partida validados; limite conferido com o placar |
+| Moderador | Registrar gol | Atleta e partida em andamento ou finalizada validados; limite conferido com o placar |
 | Moderador | Excluir partida | Eventos vinculados removidos e classificação recalculada |
 | Super | Bloquear leitor | Login futuro impedido e perfil exige conta ativa |
 
@@ -98,7 +98,7 @@ No diagrama, “participa” resume as duas chaves estrangeiras de jogos: casa e
 
 A vitória rende três pontos, o empate um e a derrota zero. O aproveitamento é `pontos / (jogos × 3) × 100`. O saldo é `gols pró − gols contra`. A tabela ordena pontos, saldo, gols marcados e ID de equipe. O último critério é uma decisão técnica para ordenar empates completos, e deve ser adaptado ao regulamento oficial.
 
-A classificação não admite edição direta. As correções devem ocorrer na partida de origem. Eventos individuais precisam estar vinculados a uma partida finalizada. A soma de gols atribuídos à equipe, incluindo gols contra do adversário, não pode exceder o placar. Gols contra não contam para o ranking individual do autor.
+A classificação não admite edição direta. As correções devem ocorrer na partida de origem. Eventos individuais só podem ser registrados depois que a partida é iniciada e ficam consolidados quando ela é finalizada. A soma de gols atribuídos à equipe, incluindo gols contra do adversário, não pode exceder o placar. Gols contra não contam para o ranking individual do autor.
 
 ## Trabalhos futuros
 
@@ -116,7 +116,7 @@ O cadastro agora oferece duas funções exclusivas: comentar notícias e persona
 - RF: leitor ativo cadastrado envia comentários de 3 a 1.000 caracteres em notícias publicadas.
 - RF: equipe administrativa aprova, rejeita ou devolve comentários para análise; somente aprovados são públicos.
 - RF: leitor acompanha seus dez envios recentes ainda não publicados naquela notícia e pode excluir seus próprios comentários.
-- RF: leitor seleciona, troca ou remove um único time favorito; o perfil mostra posição e próximo jogo futuro agendado.
+- RF: leitor seleciona, troca ou remove um único time favorito; o perfil mostra posição e próximo jogo futuro agendado; se não houver partida futura, informa o agendamento passado mais recente ainda pendente.
 - RN: comentários de contas inativas não aparecem publicamente. A sessão de uma conta desativada não autoriza novas ações.
 - RN: envios de comentários têm intervalo mínimo de 30 segundos por conta; exclusão da conta remove comentários e favorito.
 - Segurança: identidade vem da sessão, comandos SQL parametrizados, CSRF em formulários e texto escapado na saída. O destino pós-login aceita apenas páginas conhecidas do portal.
@@ -130,7 +130,7 @@ Limites atuais: não há notificações automáticas de moderação; a moderaç�
 - RF: página inicial personalizada para o leitor, com dados reais do time favorito e atalhos para partidas e atividade.
 - RF: leitor consulta todos os seus comentários com filtros de situação e dez registros por página, inclusive quando a notícia deixou de ser publicada.
 - RF: visitante consulta ficha de partida; estatísticas são exibidas apenas em jogos finalizados. Gols contra são identificados como a favor do adversário. Não há minutos inventados para gols e assistências.
-- RF: leitor ou administrador solicita recuperação por e-mail, redefine a senha com um link único de 30 minutos e faz novo login.
+- RF: leitor ou administrador solicita recuperação por e-mail, redefine a senha com um código único de seis dígitos válido por 10 minutos e faz novo login.
 - RN: recuperação não muda nível nem estado de ativação. A redefinição invalida outras sessões e outros links da conta.
 - Modelo: `recuperacoes_senha` relaciona tipo/ID da conta, hash do token, vínculo à senha vigente e datas; `limites_recuperacao` guarda contagens temporárias por chave derivada do IP ou e-mail/tipo.
 - Interface: navegação por teclado, estados vazios com ações, layout responsivo e respeito à preferência de movimento reduzido.

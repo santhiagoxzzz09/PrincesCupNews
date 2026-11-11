@@ -113,3 +113,41 @@ Validação em 27/09/2026, com PHP 8.3.6, MariaDB 10.11 e Chromium. A aplicaçã
 | Inspeção visual | Início em desktop, atividade e ficha no celular conferidos; prévias incluídas |
 
 O teste de SMTP usou um servidor local de captura com TLS. Não enviou mensagens a destinatários externos e não valida a entrega na caixa de entrada do provedor do aluno. O envio real depende da configuração em `docs/CONFIGURAR_EMAIL.md`. Os novos testes de recuperação podem ser repetidos em um banco de desenvolvimento atualizado com `php tests/recuperacao.php`; criam uma conta temporária e a removem ao terminar.
+
+
+## Ajustes de Minha torcida e senha — 28/09/2026
+
+- 13 verificações transacionais em `tests/torcida.php`: equipe mandante/visitante, partida de outra equipe, ordem de datas, troca do favorito, situações excluídas, pendências passadas, adversário inativo e desempate por ID. Aprovadas; dados temporários revertidos.
+- 12 verificações HTTP do perfil: remoção do campo antigo, senha nova sem senha atual, confirmação divergente, limites de tamanho, campos vazios preservando senha, CSRF, bloqueio de visitante, login com a nova senha e revogação de outra sessão. Aprovadas.
+- Chromium: início e perfil mostraram o mesmo agendamento e o aviso de horário passado; formulário com dois campos, sem transbordamento a 390 px. Nenhum erro JavaScript observado.
+- Prévia do formulário em desktop e celular e do agendamento pendente incluídas em `docs/previas`.
+
+Esses ajustes não exigem nova tabela ou migração sobre a edição Melhorias Completas. O banco local do aluno não foi acessado; a reprodução usou partidas criadas no ambiente de testes.
+
+
+## Classificação, estatísticas, equipes e busca — 28/09/2026
+
+Verificação com PHP/MariaDB e Chromium, em 1440 px e 390 px:
+
+- Link da classificação abriu a equipe correta e a seção de características com nome, sigla, cidade, fundação e cores.
+- Total de assistências, quantidades e IDs das partidas de cada registro exibido comparados com consultas ao banco de testes: correspondentes.
+- Ícones vetoriais de bola e chuteira presentes, sem requisições a serviços externos.
+- Busca: botão de limpar aparece apenas com texto; limpa sem enviar, devolve o foco ao campo; o envio preserva o termo na página de resultados. Desktop e celular conferidos.
+- Cores calculadas de X e Buscar iguais; dourado das estatísticas da classificação igual ao dos pontos; V/E/D conferidos nas novas cores.
+- Classificação e estatísticas sem transbordamento horizontal a 390 px. Sem erros PHP ou JavaScript no roteiro.
+- Inspeção visual das prévias, incluindo tabela de classificação, estatísticas e busca.
+
+Os dados reais do computador do aluno não foram acessados. Assistências antigas sem partida vinculada ou em jogos não finalizados continuam fora das estatísticas públicas, conforme a regra existente. Nenhuma migração de banco é necessária para esta edição.
+
+
+## Clareza da navegação — 29/09/2026
+
+Verificação em Chromium nas larguras de 1440, 1024 e 390 px: início, classificação, jogos, estatísticas e times sem transbordamento horizontal, erros PHP ou erros JavaScript. Conferidos abertura da explicação da classificação, cartões no celular, tabela no computador, acesso ao time pelo cartão e navegação pelo menu do celular. Arquivos PHP verificados com php -l. Trata-se de conferência técnica; uma avaliação com usuários reais pode complementar a validação do TCC.
+
+
+## Cadastro conjunto de gols e assistências — 05/10/2026
+
+- `tests/sumula.php`: gravação conjunta dos dois times, pênalti e gol contra, assistência, reenvio de versão antiga, preservação de IDs sem alterações, limite do placar, validação de assistências, formulário incompleto, número negativo, exclusão por zero, correção sem perder tipos especiais, jogador inativo com histórico, início da partida agendada, atualização de placar ao vivo, gol contra ao vivo, correção durante o jogo, encerramento na mesma operação e preservação de gols oficiais sem autor. Dados de teste revertidos em transação.
+- Mantidas e executadas as 21 verificações de `tests/regras.php`.
+- Chromium em 1440 e 390 px: bloqueio de visitante, acesso do moderador, início de partida agendada, botões +/−, salvamento de gols e assistências ao vivo, atualização automática da ficha pública e da lista de jogos, busca por jogador, persistência dos valores, rejeição de excesso sem alterar banco, correção, encerramento, acesso a cartões e rejeição de POST sem CSRF.
+- Não houve transbordamento horizontal nem erro JavaScript nos fluxos conferidos. Sintaxe PHP validada.

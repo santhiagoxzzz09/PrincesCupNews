@@ -24,7 +24,7 @@ $retornoComentario = 'noticia.php?slug=' . rawurlencode($noticia['slug']) . '#co
             $comentariosProprios = $st->fetchAll();
         }
     ?>
-        <p class="community-muted">Converse sobre a notícia com respeito. Os comentários passam por aprovação antes de aparecerem para todos.</p>
+        <p class="community-muted">Converse sobre a notícia com respeito. Os comentários são publicados automaticamente; termos ofensivos são substituídos por asteriscos.</p>
         <?php if (isLogado()):
             $rascunho = $_SESSION['rascunho_comentario'] ?? [];
             $textoRascunho = (int) ($rascunho['noticia_id'] ?? 0) === (int) $noticia['id'] ? ($rascunho['conteudo'] ?? '') : '';
@@ -39,7 +39,6 @@ $retornoComentario = 'noticia.php?slug=' . rawurlencode($noticia['slug']) . '#co
             <div class="community-actions mt-3"><small id="comentario-ajuda" class="community-muted">De 3 a 1.000 caracteres. Seu nome ficará visível.</small><button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Enviar comentário</button></div>
         </form>
         <?php elseif (isAdmin()): ?>
-            <a class="btn btn-outline-primary mb-3" href="<?= url('admin/comentarios.php') ?>">Gerenciar comentários</a>
             <p class="community-muted">Para participar como leitor, saia do painel e entre com uma conta de usuário.</p>
         <?php else: ?>
         <div class="community-invite"><i class="bi bi-chat-square-heart" aria-hidden="true"></i><div><strong>Sua opinião faz parte do jogo.</strong><p>Entre ou crie uma conta gratuita para comentar e escolher seu time favorito.</p><div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="<?= url('login.php?retorno=' . rawurlencode($retornoComentario)) ?>">Entrar para comentar</a><a class="btn btn-outline-primary" href="<?= url('cadastro.php?retorno=' . rawurlencode($retornoComentario)) ?>">Criar conta</a></div></div></div>

@@ -2,6 +2,8 @@
 require_once "includes/db.php";
 require_once "includes/functions.php";
 require_once "includes/auth.php";
+$slugRetorno = is_string($_GET["slug"] ?? null) ? rawurlencode($_GET["slug"]) : "";
+requirePortalAccess("noticia.php?slug=" . $slugRetorno);
 
 $pdo = getDB();
 $slug = trim($_GET["slug"] ?? "");
@@ -69,15 +71,15 @@ require_once "includes/header.php";
 </section>
 <div class="container section-spacing article-page-shell">
     <div class="row g-4">
-        <div class="col-lg-8">
+        <div class="col-12 col-xl-10 mx-auto">
             <article class="card p-0" style="overflow:hidden;">
                 <?php if (
                     $noticia["imagem"] &&
                     file_exists("img/" . $noticia["imagem"])
                 ): ?>
-                <img src="img/<?= h($noticia["imagem"]) ?>" alt="<?= h(
+                <img class="article-cover" src="img/<?= h($noticia["imagem"]) ?>" alt="<?= h(
     $noticia["titulo"],
-) ?>" style="width:100%;max-height:450px;object-fit:cover;">
+) ?>">
                 <?php endif; ?>
                 <div class="card-body p-4 p-lg-5">
                     <div class="noticia-body"><?= sanitizarNoticia(
@@ -108,50 +110,28 @@ require_once "includes/header.php";
                 </div>
             </article>
             <?php include "includes/comentarios-noticia.php"; ?>
-            <div class="d-flex justify-content-between mt-4 gap-3">
-                <a href="noticias.php" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Todas as notícias</a>
-                <?php if (
-                    isAdmin()
-                ): ?><a href="admin/noticias.php?editar=<?= $noticia[
-    "id"
-] ?>" class="btn btn-warning"><i class="bi bi-pencil"></i> Editar notícia</a><?php endif; ?>
-            </div>
-        </div>
-        <div class="col-lg-4">
+            <nav class="match-detail-actions" aria-label="Mais opções">
+                <a href="jogos.php" class="match-navigation-link"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Calendário completo</span></a>
+                <a href="classificacao.php" class="match-navigation-link"><i class="bi bi-list-ol" aria-hidden="true"></i><span>Ver classificação</span></a>
+                <a href="index.php" class="match-navigation-link"><i class="bi bi-house-door" aria-hidden="true"></i><span>Voltar ao início</span></a>
+            </nav>
             <?php if ($relacionadas): ?>
-            <div class="card mb-4">
-                <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-newspaper"></i></div>Notícias Relacionadas</div>
-                <div class="card-body p-0">
+            <section class="related-news mt-5" aria-labelledby="related-news-title">
+                <h2 id="related-news-title" class="section-title">Notícias relacionadas</h2>
+                <div class="related-news-grid">
                     <?php foreach ($relacionadas as $r): ?>
-                    <a href="noticia.php?slug=<?= h(
-                        $r["slug"],
-                    ) ?>" class="d-flex gap-3 p-3 text-decoration-none" style="border-bottom:1px solid var(--borda);" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background=''">
-                        <div style="width:60px;height:60px;flex-shrink:0;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--azul),var(--azul-claro));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:rgba(255,255,255,.3);">
-                            <?php if (
-                                $r["imagem"] &&
-                                file_exists("img/" . $r["imagem"])
-                            ): ?><img src="img/<?= h(
-    $r["imagem"],
-) ?>" style="width:100%;height:100%;object-fit:cover;"><?php else: ?><i class="bi bi-file-earmark-text"></i><?php endif; ?>
-                        </div>
-                        <div><p class="mb-1" style="font-size:.85rem;font-weight:700;color:var(--preto);line-height:1.3;"><?= h(
-                            truncar($r["titulo"], 60),
-                        ) ?></p><small class="text-muted"><i class="bi bi-clock"></i> <?= dataRelativa(
-    $r["publicado_em"],
-) ?></small></div>
+                    <a href="noticia.php?slug=<?= h($r["slug"]) ?>" class="related-news-card">
+                        <?php if ($r["imagem"] && file_exists("img/" . $r["imagem"])): ?>
+                            <img src="img/<?= h($r["imagem"]) ?>" alt="" loading="lazy">
+                        <?php else: ?>
+                            <span class="related-news-fallback" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span>
+                        <?php endif; ?>
+                        <span class="related-news-copy"><strong><?= h(truncar($r["titulo"], 60)) ?></strong><small><i class="bi bi-clock" aria-hidden="true"></i> <?= dataRelativa($r["publicado_em"]) ?></small></span>
                     </a>
                     <?php endforeach; ?>
                 </div>
-            </div>
+            </section>
             <?php endif; ?>
-            <div class="card">
-                <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-grid"></i></div>Acesso Rápido</div>
-                <div class="card-body"><div class="d-grid gap-2">
-                    <a href="classificacao.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ol"></i> Classificação</a>
-                    <a href="jogos.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar3"></i> Jogos</a>
-                    <a href="estatisticas.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-bar-chart"></i> Estatísticas</a>
-                </div></div>
-            </div>
         </div>
     </div>
 </div>

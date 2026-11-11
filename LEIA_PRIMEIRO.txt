@@ -1,6 +1,50 @@
+PRINCES CUP NEWS - CADASTRO SIMPLIFICADO DE GOLS E ASSISTENCIAS
+
+Esta edicao volta a base anterior ao scout e ao placar automatico.
+Em Estatisticas, selecione um jogo agendado e clique em Iniciar partida.
+Durante o jogo, use + e -, busque o jogador pelo nome e salve gols e assistencias.
+O placar publico atualiza sozinho; ao terminar, use Salvar e encerrar partida.
+Tambem e possivel registrar dados de jogos finalizados.
+Tambem ha um atalho Gols e assistencias na lista de Jogos.
+
+PARA VOLTAR DA VERSAO ANTERIOR:
+Guarde uma copia da pasta atual e use a pasta nova deste ZIP no lugar dela.
+Nao apenas mescle as pastas: arquivos do scout ficariam no servidor.
+Preserve suas imagens, a conexao do banco e configuracoes locais de e-mail.
+Mantenha o banco existente. Nao reimporte o SQL e nao apague tabelas.
+Esta melhoria nao precisa de migracao. Atualize o navegador com Ctrl+F5.
+
+Guia: docs/REGISTRAR_GOLS_ASSISTENCIAS.md
+
+NOTAS DAS EDICOES ANTERIORES:
+
 PRINCES CUP NEWS - MELHORIAS COMPLETAS
 
-PARA ATUALIZAR SEU PROJETO:
+NOVO NESTA EDICAO:
+- Navegacao com nomes diretos e atalhos explicativos na pagina inicial.
+- Classificacao com colunas por extenso e cartoes por time no celular.
+- Explicacoes de pontos, assistencias, resultados e comentarios em analise.
+- Perfil com atalhos para dados pessoais, senha, favorito e comentarios.
+- Classificacao com times clicaveis e caracteristicas das equipes.
+- Resultados V/E/D mais fortes e dados da tabela no dourado dos pontos.
+- Assistencias registradas por partida, com jogador, equipe e quantidade.
+- Icones de bola e chuteira na pagina de estatisticas.
+- Busca com X e Buscar na mesma cor, sem duplicar o botao de limpar.
+
+Se voce ja usa a ultima versao, apenas substitua os arquivos e pressione
+Ctrl+F5. Nao e preciso reimportar SQL nem alterar o banco.
+Preserve suas imagens e configuracoes locais.
+
+
+AJUSTES DE 28/09/2026:
+- Minha torcida encontra o jogo da equipe em casa ou fora.
+- Se nao houver partida futura, mostra o agendamento passado pendente com aviso.
+- Alterar senha no perfil pede somente nova senha e confirmacao.
+Se voce ja usa a edicao Melhorias Completas, substitua os arquivos e pressione
+Ctrl+F5. Nao e preciso alterar o banco para estes dois ajustes.
+Preserve suas imagens, conexao do banco e includes/email-config.local.php.
+
+PARA ATUALIZAR UMA EDICAO ANTERIOR A MELHORIAS COMPLETAS:
 1. Faca backup da pasta atual e do banco pelo phpMyAdmin.
 2. Copie os arquivos desta pasta sobre PrincesCupNews dentro de htdocs.
    Preserve suas imagens e as configuracoes personalizadas de conexao.

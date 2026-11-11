@@ -16,7 +16,10 @@ function adminInicio(string $titulo): void
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="<?= url("css/style.css") ?>">
-    <link rel="stylesheet" href="<?= url("css/pro.css") ?>">
+    <link rel="stylesheet" href="<?= url(
+        "css/pro.css?v=" . filemtime(__DIR__ . "/../../css/pro.css"),
+    ) ?>">
+<?= temaCss() ?>
 </head>
 <body>
 <div class="admin-layout">
@@ -42,7 +45,9 @@ function adminFim(): void
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="<?= url("js/main.js") ?>"></script>
+<script src="<?= url(
+    "js/main.js?v=" . filemtime(__DIR__ . "/../../js/main.js"),
+) ?>"></script>
 </body>
 </html>
 <?php

@@ -42,7 +42,7 @@ adminInicio("Usuários cadastrados");
     <button class="btn btn-primary" type="submit">Buscar</button>
 </form>
 <div class="card table-responsive">
-<table class="table table-hover align-middle mb-0">
+<table class="table table-hover align-middle mb-0 admin-users-table">
     <thead><tr><th>Usuário</th><th>Cadastro</th><th>Status</th><th>Ações</th></tr></thead>
     <tbody>
     <?php foreach ($usuarios as $u): ?>
@@ -54,14 +54,14 @@ adminInicio("Usuários cadastrados");
 ) ?></small></td>
             <td><?= dataFormatada($u["criado_em"]) ?></td>
             <td><?= $u["ativo"] ? "Ativo" : "Bloqueado" ?></td>
-            <td>
+            <td class="admin-user-actions">
                 <form method="post" class="d-inline">
                     <?= inputCsrf() ?>
                     <input type="hidden" name="id" value="<?= (int) $u[
                         "id"
                     ] ?>">
                     <input type="hidden" name="acao" value="status">
-                    <button class="btn btn-sm btn-outline-secondary"><?= $u[
+                    <button class="btn btn-outline-secondary admin-user-action"><?= $u[
                         "ativo"
                     ]
                         ? "Bloquear"
@@ -73,7 +73,7 @@ adminInicio("Usuários cadastrados");
                         "id"
                     ] ?>">
                     <input type="hidden" name="acao" value="excluir">
-                    <button class="btn btn-sm btn-outline-danger" data-confirm="Excluir este usuário?">Excluir</button>
+                    <button class="btn btn-outline-danger admin-user-action admin-user-action--delete" data-confirm="Excluir este usuário?">Excluir</button>
                 </form>
             </td>
         </tr>

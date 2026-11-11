@@ -24,6 +24,16 @@ function getDB(): PDO
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
             $pdo->exec("SET time_zone = '-03:00'");
+            // Banco antigo? Adiciona as colunas novas automaticamente (uma vez por sessão).
+            if (PHP_SAPI !== "cli" && empty($_SESSION["pcn_estrutura_v2"])) {
+                require_once __DIR__ . "/estrutura.php";
+                try {
+                    garantirEstruturaBanco($pdo);
+                    $_SESSION["pcn_estrutura_v2"] = true;
+                } catch (PDOException $e) {
+                    error_log("PCN: não foi possível atualizar a estrutura do banco: " . $e->getMessage());
+                }
+            }
         } catch (PDOException $e) {
             error_log("Erro de conexão: " . $e->getMessage());
             die('<div style="font-family:sans-serif;padding:40px;text-align:center;">

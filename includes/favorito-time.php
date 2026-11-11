@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/comunidade.php';
-if (comunidadeDisponivel($pdo)):
+if (!empty($time['ativo']) && comunidadeDisponivel($pdo)):
     $favoritoAtual = isLogado() ? timeFavorito($pdo, (int) $_SESSION['usuario_id']) : null;
     $ehFavorito = $favoritoAtual && (int) $favoritoAtual['id'] === (int) $time['id'];
 ?>

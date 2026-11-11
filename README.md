@@ -1,22 +1,96 @@
 # Princes Cup News — edição revisada
 
+## Notícias e perfil do jogador — 10/11/2026
+
+- **noticias.php:** removida a busca duplicada (a do cabeçalho continua valendo). Filtro por categoria em botões com a quantidade de cada uma; notícia principal em destaque grande; cartões com imagem, resumo e leituras; coluna "Mais lidas"; aviso "Resultados para…" com botão para limpar a busca.
+- **jogador.php:** topo nas cores do time com número da camisa; gols, assistências, participações em gol e cartões, com a posição no ranking de artilharia e de passes; lista dos jogos em que o atleta participou; ficha com idade; companheiros de time.
+
+## Ficha da partida, página do time e comparador de times — 10/11/2026
+
+- **Correção:** janela "Gol do time" desalinhada ao marcar gol do visitante (a `<legend>` do Bootstrap flutuava e espremia a lista de jogadores).
+- **jogo.php:** placar em destaque com os autores dos gols sob cada time; linha do tempo central (mandante à esquerda, visitante à direita) com gols, passes e cartões; resumo comparativo. Continua atualizando sozinho a cada 5 segundos.
+- **time.php:** topo nas cores do próprio time, campanha (pontos, V-E-D, gols, saldo, aproveitamento), últimos resultados, artilheiro e garçom, elenco por setor e agenda separada em próximos jogos e resultados.
+- **equipes.php — Mano a mano:** cartões nas cores de cada time com a sequência recente; busca e ordenação (classificação, A–Z, mais gols); marque dois times e veja o duelo com barras, o veredito e o confronto direto.
+
+## Súmula simples, e-mail pelo painel e correção do minuto — 10/11/2026
+
+- **Correção:** aviso `Undefined array key "minuto"` em `includes/sumula.php`. Bancos antigos não tinham a coluna `minuto`; agora o sistema adiciona as colunas que faltam sozinho ao abrir qualquer página (`includes/estrutura.php`). Não apaga nem altera dados.
+- **Registrar gols lance a lance:** placar grande com botão **Gol do time**; janela com tipo do gol, autor, assistência e minuto preenchido pelo relógio; lista de gols com lixeira para desfazer; **Encerrar partida**. Etapas visíveis no topo. A tabela antiga continua em "Edição em lote". Guia: [REGISTRAR_GOLS_ASSISTENCIAS.md](docs/REGISTRAR_GOLS_ASSISTENCIAS.md).
+- **Configurar e-mail pelo painel** (administrador super): Gmail, outro SMTP ou modo teste, com botão **Enviar e-mail de teste** e mensagens de erro explicadas. Não é mais preciso editar `email-config.local.php` à mão.
+
+## Recuperação por link e novo visual — 10/11/2026
+
+- **Esqueci minha senha por link (PHPMailer):** a pessoa digita só o e-mail cadastrado (leitor ou administrador) e recebe um e-mail em HTML com o botão **Criar nova senha**. Link válido por 30 minutos, de uso único, com medidor de força da nova senha. Configure o Gmail em `includes/email-config.local.php` conforme [CONFIGURAR_EMAIL.md](docs/CONFIGURAR_EMAIL.md). Sem alteração no banco.
+- **Novo tema "azul-real e coroa":** paleta azul-real com o dourado do escudo, títulos em Barlow Condensed e texto em Inter (fontes embutidas em `css/fonts`, funcionam offline). Hero com faixas diagonais, cartões brancos, tabelas e selos V/E/D revisados.
+- **Painel administrativo:** barra lateral azul-real com indicador dourado, barra superior fixa, indicadores com faixa colorida e números grandes, cabeçalhos de cartões claros.
+- **Telas de conta:** recuperação de senha em tela dividida; login e cadastro com cartão branco sobre fundo azul.
+- Cidade padrão corrigida para Criciúma, Santa Catarina (`includes/config.php`).
+- As regras visuais novas ficam em `css/tema.css`, carregado depois de `pro.css` em todas as páginas.
+
+
 Portal de notícias e gestão de campeonato em PHP e MySQL/MariaDB. A identidade verde-escura e dourada foi preservada, com página inicial mais compacta e destaque para o próximo confronto.
+
+## Acesso de visitantes e usuários
+
+A página inicial pode ser acessada sem conta e mostra prévias de notícias, próximos jogos e classificação. Nas páginas completas de notícias, calendário, partidas, classificação, equipes e estatísticas, o visitante recebe um aviso no próprio lugar com opções de entrar ou criar uma conta; depois do acesso, pode voltar à página solicitada. Os endpoints usados para atualizar partidas também são protegidos. O gerenciamento continua restrito às permissões administrativas existentes. Não há alteração no banco de dados.
+
+## Cadastro simplificado de gols e assistências — 05/10/2026
+
+- Retomada da versão anterior ao scout e ao placar automático.
+- Partidas agendadas podem ser iniciadas pelo painel e recebem gols e assistências durante o jogo.
+- O placar e a ficha pública são atualizados automaticamente a cada 5 segundos; o encerramento recalcula a classificação.
+- Nova tela por partida em **Estatísticas**, com jogadores separados por equipe, busca por nome e contadores +/−.
+- Gols e assistências de vários jogadores salvos em uma única ação, com correção na mesma tela.
+- Resumo de gols identificados versus placar oficial; pênalti, falta e gol contra preservados em opções adicionais.
+- Salvamento transacional, proteção contra valores inválidos e detecção de alterações feitas em outra aba.
+- Sem mudança no banco. Guia: [REGISTRAR_GOLS_ASSISTENCIAS.md](docs/REGISTRAR_GOLS_ASSISTENCIAS.md).
+
+**Voltando da versão com scout:** utilize a pasta nova do ZIP, preservando suas imagens e configurações. Não mescle os módulos antigos. Mantenha o banco existente.
+
+## Navegação e textos mais claros — 29/09/2026
+
+- Página inicial com atalhos que explicam o conteúdo de cada página; nomes completos dos times na agenda e no resumo de pontos.
+- Menu com “Jogos e resultados”, “Times” e botão “Menu” no celular. “Meus comentários” identifica o histórico do leitor.
+- Classificação com nomes completos das colunas no computador e cartões por time no celular. Regras de pontuação, resultados e cálculos explicados em linguagem simples.
+- Jogos com nomes completos das rodadas e explicação dos estados da partida. Estatísticas com definição de assistência e rankings com títulos diretos.
+- Perfil com atalhos para nome e foto, senha, time favorito e comentários.
+- Identidade verde e dourada, cores fortes de V/E/D e funcionalidades anteriores preservadas. Sem alteração no banco de dados.
+
+## Classificação, equipes, estatísticas e busca — 28/09/2026
+
+- Nomes, siglas e escudos da classificação abrem a página da equipe. A seção “Sobre a equipe” apresenta nome, sigla, cidade, fundação e cores, além do elenco e dos jogos já disponíveis. Equipes inativas continuam acessíveis para consulta histórica, sem opção de favoritá-las.
+- Indicadores V/E/D com fundo verde, amarelo e vermelho de maior contraste, letras maiores e legenda. Números, aproveitamento, nomes e legendas da tabela seguem o dourado dos pontos; cabeçalhos usam dourado claro sobre fundo escuro.
+- Estatísticas mantêm total e ranking de assistências e passam a listar os registros por partida, com jogador, equipe, quantidade e links para a ficha do jogo. Há dez registros por página; entram assistências vinculadas a jogos finalizados.
+- Ícones vetoriais locais de bola em gols e artilharia, e chuteira no título de Estatísticas e nas assistências.
+- Busca do cabeçalho e celular padronizada: “X” e Buscar com a mesma cor, somente um botão de limpar, visível quando há texto. O termo é preservado ao consultar os resultados.
+
+**Atualização sobre a edição anterior:** substitua os arquivos, preserve imagens e configurações e recarregue com Ctrl+F5. Esta edição não exige alteração no banco.
+
+## Ajustes de Minha torcida e senha — 28/09/2026
+
+O próximo jogo agora usa uma única busca no início e no perfil, considerando a equipe como mandante ou visitante. A prioridade é a partida agendada futura mais próxima. Se não houver partida futura, aparece o agendamento passado mais recente com o aviso “Agendamento pendente”. Um adversário inativo não oculta uma partida ainda cadastrada como agendada. Partidas finalizadas, canceladas ou adiadas não entram nesse bloco.
+
+No perfil, a troca de senha pede somente a nova senha e a confirmação, com a conta já autenticada. Deixar ambos em branco preserva a senha. A confirmação, o tamanho mínimo e a proteção CSRF continuam sendo validados; outras sessões são invalidadas após a troca.
+
+**Se você já instalou a edição Melhorias Completas:** basta substituir os arquivos e recarregar o navegador com Ctrl+F5. Estes dois ajustes não precisam de alteração no banco. Preserve suas imagens, os dados de conexão e `includes/email-config.local.php`, caso já tenha configurado o envio.
 
 ## Novidades desta edição
 
 - **Início personalizado:** leitor com time favorito vê equipe, posição, último resultado e próximo jogo. Quem ainda não escolheu recebe um convite.
 - **Minha atividade:** histórico dos próprios comentários, contagens, filtros, paginação e exclusão pelo autor. Acesso pelo menu do avatar e pela página inicial.
-- **Ficha da partida:** abra “Ver partida” na agenda, nos resultados, na equipe ou no bloco personalizado. Placar, local, rodada, gols, assistências e cartões são reunidos em uma página.
-- **Recuperação de senha:** links únicos de 30 minutos para leitores e administradores. É necessário configurar seu provedor SMTP; veja `docs/CONFIGURAR_EMAIL.md`.
+- **Ficha da partida:** abra “Ver partida” na agenda, nos resultados, na equipe ou no bloco personalizado. Placar, local, rodada, gols, assistências e cartões são reunidos em uma página; partidas iniciadas mostram o relógio e os eventos exibem seus minutos.
+- **Recuperação de senha:** códigos de seis dígitos, válidos por 10 minutos, para leitores e administradores. Configure Resend API ou SMTP conforme `docs/CONFIGURAR_EMAIL.md`.
 - **Revisão visual:** novos componentes em verde e dourado, estados sem conteúdo, links de partidas acessíveis no celular, foco de teclado, redução de animações e espaçamento consistente.
 
-**Atualização:** copie os arquivos, execute `ATUALIZAR_PROJETO.bat` com o MySQL iniciado e faça login novamente. A rotina aplica as atualizações de comunidade e recuperação sem apagar cadastros. Alternativa pelo phpMyAdmin: selecione o banco existente e importe `banco/atualizar_comunidade.sql` e `banco/atualizar_recuperacao.sql`. Não importe `banco/princes_cup.sql` sobre o banco existente.
+**Atualização:** copie os arquivos, execute `ATUALIZAR_PROJETO.bat` com o MySQL iniciado e faça login novamente. A rotina aplica as atualizações de comunidade, recuperação, relógio das partidas e minutos dos eventos sem apagar cadastros. Não importe `banco/princes_cup.sql` sobre o banco existente.
 
 ## Participação dos leitores: comentários e time favorito
 
 Visitantes continuam lendo notícias, resultados e estatísticas. Contas de leitor permitem enviar comentários, acompanhar a moderação dos próprios envios, excluir seus comentários e escolher um time favorito. O perfil reúne posição, pontuação e próximo jogo agendado da equipe. O favorito é salvo no banco e permanece após sair e entrar novamente.
 
-Comentários novos ficam **pendentes**. No painel, abra **Comentários** para aprovar, não aprovar ou devolver à fila. Superadministradores, editores e moderadores podem fazer essa gestão. Apenas comentários aprovados de contas ativas aparecem publicamente em notícias publicadas. Administradores usam o painel; para comentar como leitor, é preciso uma conta de usuário.
+Comentários novos são **publicados automaticamente**. O filtro Snipe/BanBuilder substitui palavrões conhecidos por asteriscos antes de salvar; o leitor recebe um aviso quando isso acontece. A página administrativa de comentários foi removida. Para comentar como leitor, é preciso uma conta de usuário.
+
+O filtro usa uma lista de termos em português mantida pelo projeto e reconhece tentativas comuns de contornar a escrita. Para instalar/atualizar as dependências PHP, execute `composer install` na pasta do projeto. No XAMPP, se o Composer informar que falta a extensão ZIP, habilite `extension=zip` em `C:\xampp\php\php.ini` e abra um novo terminal. `snipe/banbuilder` é distribuído sob licença AGPL-3.0; consulte as obrigações dessa licença antes de disponibilizar o portal em rede.
 
 Ao abrir o login ou cadastro pela notícia ou equipe, o destino é preservado. Após o login, o usuário volta ao conteúdo que estava vendo. Cada pessoa escolhe uma equipe; ao selecionar outra, substitui a anterior. A opção “Sem time favorito” remove a preferência. Se a equipe for desativada, deixa de aparecer no perfil.
 
@@ -112,6 +186,8 @@ As regras `.htaccess` protegem diretórios internos no Apache. Em outro servidor
 
 ```bat
 C:\xampp\php\php.exe tests\regras.php
+C:\xampp\php\php.exe tests\comunidade.php
+C:\xampp\php\php.exe tests\profanidade.php
 ```
 
 Os testes executam alterações em uma transação e fazem rollback; por cautela, use uma cópia de desenvolvimento. IDs automáticos podem avançar. Consulte `docs/GUIA_TCC.md`, `docs/TESTES.md` e `docs/ROTEIRO_APRESENTACAO.md`.

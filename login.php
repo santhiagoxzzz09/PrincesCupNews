@@ -88,6 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     ) ?>">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/pro.css">
+<?= temaCss() ?>
 </head>
 <body class="auth-page login-page">
 <div class="auth-card login-card">
@@ -104,7 +105,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <p class="auth-sub">Comente nas notícias e acompanhe seu time favorito.</p>
 
     <?php if ($acesso === "restrito"): ?>
-        <div class="alert alert-warning"><i class="bi bi-shield-exclamation"></i> Você precisa estar logado para acessar esta página.</div>
+        <div class="alert alert-warning"><i class="bi bi-shield-exclamation"></i> Crie uma conta ou entre para consultar as informações do campeonato.</div>
     <?php endif; ?>
     <?php if ($erro): ?>
         <div class="alert alert-danger"><i class="bi bi-x-circle"></i> <?= h(

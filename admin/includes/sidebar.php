@@ -14,9 +14,8 @@
     "admin/index.php",
 ) ?>" class="admin-nav-link <?= $paginaAtual === "index.php"
     ? "active"
-    : "" ?>"><i class="bi bi-grid-1x2"></i> Dashboard</a><?php endif; ?>
+    : "" ?>"><i class="bi bi-grid-1x2"></i> Painel Admin</a><?php endif; ?>
         <div class="admin-nav-label">Conteúdo</div>
-        <?php if (podeAdministrar("comentarios.php")): ?><a href="<?= url("admin/comentarios.php") ?>" class="admin-nav-link <?= $paginaAtual === "comentarios.php" ? "active" : "" ?>"><i class="bi bi-chat-square-text"></i> Comentários</a><?php endif; ?>
         <?php if (podeAdministrar("noticias.php")): ?><a href="<?= url(
     "admin/noticias.php",
 ) ?>" class="admin-nav-link <?= $paginaAtual === "noticias.php"
@@ -53,13 +52,19 @@
     "admin/estatisticas.php",
 ) ?>" class="admin-nav-link <?= $paginaAtual === "estatisticas.php"
     ? "active"
-    : "" ?>"><i class="bi bi-bar-chart"></i> Estatísticas</a><?php endif; ?>
+    : "" ?>"><i class="bi bi-bar-chart"></i> Estatísticas</a>
+        <a href="<?= url(
+    "admin/sumula.php",
+) ?>" class="admin-nav-link <?= $paginaAtual === "sumula.php"
+    ? "active"
+            : "" ?>"><i class="bi bi-dribbble"></i> Registrar gols</a><?php endif; ?>
         <div class="admin-nav-label">Sistema</div>
+        <?php if (podeAdministrar("email.php")): ?><a href="<?= url("admin/email.php") ?>" class="admin-nav-link <?= $paginaAtual === "email.php" ? "active" : "" ?>"><i class="bi bi-envelope-at"></i> Configurar e-mail</a><?php endif; ?>
         <a href="<?= url(
             "index.php",
         ) ?>" class="admin-nav-link" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Abrir portal</a>
         <a href="<?= url(
             "logout.php",
-        ) ?>" class="admin-nav-link admin-logout" onclick="return confirm('Deseja realmente sair?')"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        ) ?>" class="admin-nav-link admin-logout" data-confirm="Deseja realmente sair?"><i class="bi bi-box-arrow-right"></i> Sair</a>
     </nav>
 </aside>

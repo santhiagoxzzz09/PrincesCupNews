@@ -1,5 +1,21 @@
 /* PRINCES CUP NEWS — main.js */
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll('.portal-search').forEach(form => {
+    const input = form.querySelector('input[type="search"]');
+    const clear = form.querySelector('.search-clear');
+    if (!input || !clear) return;
+    form.classList.add('search-enhanced');
+    const refresh = () => { clear.hidden = input.value.length === 0; };
+    input.addEventListener('input', refresh);
+    input.addEventListener('search', refresh);
+    window.addEventListener('pageshow', refresh);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    refresh();
+  });
   const csrfSource = document.querySelector("[data-csrf]");
   if (csrfSource)
     document
@@ -117,11 +133,96 @@ document.addEventListener("DOMContentLoaded", () => {
     .querySelectorAll('[data-bs-toggle="tooltip"]')
     .forEach((el) => new bootstrap.Tooltip(el, { trigger: "hover" }));
 
-  /* CONFIRM DELETE */
-  document.querySelectorAll("[data-confirm]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      if (!confirm(el.dataset.confirm || "Confirmar?")) e.preventDefault();
-    });
+  /* CONFIRM ACTIONS */
+  const confirmDialog = document.createElement("dialog");
+  confirmDialog.className = "pc-confirm-dialog";
+  confirmDialog.setAttribute("aria-labelledby", "pcConfirmTitle");
+  confirmDialog.setAttribute("aria-describedby", "pcConfirmMessage");
+  confirmDialog.innerHTML = `
+    <section class="pc-confirm-panel">
+      <span class="pc-confirm-icon" aria-hidden="true"><i class="bi bi-exclamation-circle"></i></span>
+      <h2 id="pcConfirmTitle">Confirmar ação</h2>
+      <p id="pcConfirmMessage"></p>
+      <div class="pc-confirm-actions">
+        <button type="button" class="pc-confirm-cancel">Cancelar</button>
+        <button type="button" class="pc-confirm-accept">Confirmar</button>
+      </div>
+    </section>`;
+  document.body.appendChild(confirmDialog);
+
+  const confirmMessage = confirmDialog.querySelector("#pcConfirmMessage");
+  const confirmTitle = confirmDialog.querySelector("#pcConfirmTitle");
+  const confirmIcon = confirmDialog.querySelector(".pc-confirm-icon i");
+  const cancelConfirmation = confirmDialog.querySelector(".pc-confirm-cancel");
+  const acceptConfirmation = confirmDialog.querySelector(".pc-confirm-accept");
+  let pendingConfirmation = null;
+
+  cancelConfirmation.addEventListener("click", () => confirmDialog.close());
+  confirmDialog.addEventListener("click", (event) => {
+    if (event.target === confirmDialog) confirmDialog.close();
+  });
+  confirmDialog.addEventListener("close", () => {
+    pendingConfirmation = null;
+  });
+  acceptConfirmation.addEventListener("click", () => {
+    const trigger = pendingConfirmation;
+    if (!trigger) return;
+    pendingConfirmation = null;
+    confirmDialog.close();
+
+    if (trigger.matches("a[href]")) {
+      if (trigger.target === "_blank") {
+        window.open(trigger.href, "_blank", "noopener");
+      } else {
+        window.location.assign(trigger.href);
+      }
+      return;
+    }
+
+    if (trigger.form) {
+      if (typeof trigger.form.requestSubmit === "function") {
+        trigger.form.requestSubmit(trigger);
+      } else {
+        trigger.form.submit();
+      }
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const trigger = event.target.closest("[data-confirm]");
+    if (!trigger) return;
+    event.preventDefault();
+    if (confirmDialog.open) return;
+
+    const message = trigger.dataset.confirm || "Confirmar?";
+    const isLogout = /sair/i.test(message);
+    const isDestructive = /excluir|remover|apagar|deletar/i.test(message);
+    confirmMessage.textContent = message;
+    confirmTitle.textContent = isLogout
+      ? "Confirmar saída"
+      : isDestructive
+        ? "Confirmar exclusão"
+        : "Confirmar ação";
+    confirmIcon.className = isLogout
+      ? "bi bi-box-arrow-right"
+      : isDestructive
+        ? "bi bi-trash3"
+        : "bi bi-exclamation-circle";
+    acceptConfirmation.textContent = isLogout
+      ? "Sair"
+      : /excluir/i.test(message)
+        ? "Excluir"
+        : /remover/i.test(message)
+          ? "Remover"
+          : "Confirmar";
+    acceptConfirmation.classList.toggle(
+      "is-danger",
+      isLogout || isDestructive,
+    );
+    pendingConfirmation = trigger;
+    confirmDialog.showModal();
+    cancelConfirmation.focus();
   });
 
   /* AUTO-SLUG */

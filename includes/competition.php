@@ -31,9 +31,9 @@ function executarTransacao(PDO $pdo, callable $acao)
     }
 }
 
-function salvarJogo(PDO $pdo, array $dados): void
+function salvarJogo(PDO $pdo, array $dados, bool $somenteAgendamento = false): void
 {
-    executarTransacao($pdo, function () use ($pdo, $dados) {
+    executarTransacao($pdo, function () use ($pdo, $dados, $somenteAgendamento) {
         $id = (int) ($dados["edit_id"] ?? 0);
         $rodada = inteiroIntervalo($dados["rodada"] ?? "", 1, 50, "Rodada");
         $casa = inteiroIntervalo(
@@ -54,10 +54,10 @@ function salvarJogo(PDO $pdo, array $dados): void
             );
         }
         $st = $pdo->prepare(
-            "SELECT COUNT(*) FROM times WHERE id IN (?,?) AND ativo=1",
+            "SELECT id FROM times WHERE id IN (?,?) AND ativo=1 ORDER BY id FOR UPDATE",
         );
         $st->execute([$casa, $fora]);
-        if ((int) $st->fetchColumn() !== 2) {
+        if (count($st->fetchAll()) !== 2) {
             throw new InvalidArgumentException(
                 "Selecione duas equipes ativas.",
             );
@@ -67,51 +67,7 @@ function salvarJogo(PDO $pdo, array $dados): void
         if (!$dt || $dt->format("Y-m-d H:i") !== $data) {
             throw new InvalidArgumentException("Data ou horário inválido.");
         }
-        $status = $dados["status"] ?? "";
-        if (
-            !in_array(
-                $status,
-                [
-                    "agendado",
-                    "em_andamento",
-                    "finalizado",
-                    "adiado",
-                    "cancelado",
-                ],
-                true,
-            )
-        ) {
-            throw new InvalidArgumentException("Status inválido.");
-        }
-        $gc =
-            ($dados["gols_casa"] ?? "") === ""
-                ? null
-                : inteiroIntervalo($dados["gols_casa"], 0, 99, "Gols da casa");
-        $gf =
-            ($dados["gols_fora"] ?? "") === ""
-                ? null
-                : inteiroIntervalo(
-                    $dados["gols_fora"],
-                    0,
-                    99,
-                    "Gols do visitante",
-                );
-        if (
-            in_array($status, ["finalizado", "em_andamento"], true) &&
-            ($gc === null || $gf === null)
-        ) {
-            throw new InvalidArgumentException(
-                "Preencha os dois placares para um jogo em andamento ou finalizado.",
-            );
-        }
-        if (!in_array($status, ["finalizado", "em_andamento"], true)) {
-            $gc = $gf = null;
-        }
-        if (mb_strlen($dados["local"] ?? "") > 150) {
-            throw new InvalidArgumentException(
-                "O local deve ter até 150 caracteres.",
-            );
-        }
+        $antigo = null;
         if ($id) {
             $st = $pdo->prepare("SELECT * FROM jogos WHERE id=? FOR UPDATE");
             $st->execute([$id]);
@@ -119,6 +75,78 @@ function salvarJogo(PDO $pdo, array $dados): void
             if (!$antigo) {
                 throw new InvalidArgumentException("Jogo não encontrado.");
             }
+        }
+        $st = $pdo->prepare(
+            "SELECT COUNT(*) FROM jogos WHERE rodada=? AND id<>? AND (time_casa_id IN (?,?) OR time_fora_id IN (?,?))",
+        );
+        $st->execute([$rodada, $id, $casa, $fora, $casa, $fora]);
+        if ((int) $st->fetchColumn() > 0) {
+            throw new InvalidArgumentException(
+                "Cada equipe pode disputar apenas uma partida por rodada. Um dos times já está escalado nesta rodada.",
+            );
+        }
+        $status = $dados["status"] ?? "";
+        if ($somenteAgendamento) {
+            if (
+                $antigo &&
+                in_array($antigo["status"], ["em_andamento", "finalizado"], true)
+            ) {
+                $status = $antigo["status"];
+                $gc = $antigo["gols_casa"];
+                $gf = $antigo["gols_fora"];
+            } else {
+                if (!in_array($status, ["agendado", "adiado", "cancelado"], true)) {
+                    throw new InvalidArgumentException("Status de agendamento inválido.");
+                }
+                $gc = $gf = null;
+            }
+        } else {
+            if (
+                !in_array(
+                    $status,
+                    [
+                        "agendado",
+                        "em_andamento",
+                        "finalizado",
+                        "adiado",
+                        "cancelado",
+                    ],
+                    true,
+                )
+            ) {
+                throw new InvalidArgumentException("Status inválido.");
+            }
+            $gc =
+                ($dados["gols_casa"] ?? "") === ""
+                    ? null
+                    : inteiroIntervalo($dados["gols_casa"], 0, 99, "Gols da casa");
+            $gf =
+                ($dados["gols_fora"] ?? "") === ""
+                    ? null
+                    : inteiroIntervalo(
+                        $dados["gols_fora"],
+                        0,
+                        99,
+                        "Gols do visitante",
+                    );
+            if (
+                in_array($status, ["finalizado", "em_andamento"], true) &&
+                ($gc === null || $gf === null)
+            ) {
+                throw new InvalidArgumentException(
+                    "Preencha os dois placares para um jogo em andamento ou finalizado.",
+                );
+            }
+            if (!in_array($status, ["finalizado", "em_andamento"], true)) {
+                $gc = $gf = null;
+            }
+        }
+        if (mb_strlen($dados["local"] ?? "") > 150) {
+            throw new InvalidArgumentException(
+                "O local deve ter até 150 caracteres.",
+            );
+        }
+        if ($id) {
             $total = 0;
             foreach (["artilheiros", "assistencias", "cartoes"] as $tabela) {
                 $st = $pdo->prepare(
@@ -129,7 +157,8 @@ function salvarJogo(PDO $pdo, array $dados): void
             }
             if (
                 $total &&
-                ($status !== "finalizado" ||
+                (!in_array($status,["em_andamento","finalizado"],true) ||
+                    ($antigo["status"] === "finalizado" && $status !== "finalizado") ||
                     (int) $antigo["time_casa_id"] !== $casa ||
                     (int) $antigo["time_fora_id"] !== $fora)
             ) {

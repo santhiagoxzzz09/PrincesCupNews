@@ -110,7 +110,8 @@ function labelCategoria(string $cat): string
         "curiosidade" => ["Curiosidade", "info"],
     ];
     $c = $cats[$cat] ?? ["Geral", "secondary"];
-    return "<span class=\"badge bg-{$c[1]}\">{$c[0]}</span>";
+    $catCss = array_key_exists($cat, $cats) ? $cat : "geral";
+    return "<span class=\"badge bg-{$c[1]} news-category-badge news-category-badge--{$catCss}\">{$c[0]}</span>";
 }
 function redirecionar(
     string $url,
@@ -130,6 +131,9 @@ function flashMsg(): string
         $msg = h($_SESSION["flash_msg"]);
         $tipo = h($_SESSION["flash_tipo"] ?? "success");
         unset($_SESSION["flash_msg"], $_SESSION["flash_tipo"]);
+        if ($tipo === "success") {
+            return "";
+        }
         return "<div class=\"alert alert-{$tipo} alert-dismissible fade show\" role=\"alert\">{$msg}<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\"></button></div>";
     }
     return "";
@@ -338,4 +342,29 @@ function sanitizarNoticia(string $html): string
         $saida .= $doc->saveHTML($no);
     }
     return $saida;
+}
+
+/** Folha de estilo do novo tema visual (carregada depois de pro.css em todas as páginas). */
+function temaCss(): string
+{
+    $arquivo = __DIR__ . '/../css/tema.css';
+    $versao = is_file($arquivo) ? filemtime($arquivo) : 1;
+    $paginas = __DIR__ . '/../css/paginas.css';
+    return '<link rel="stylesheet" href="' . h(url('css/tema.css?v=' . $versao)) . '">'
+        . '<link rel="stylesheet" href="' . h(url('css/paginas.css?v=' . (is_file($paginas) ? filemtime($paginas) : 1))) . '">';
+}
+
+/** Confirmação visível depois de um redirecionamento (usada na súmula e na configuração de e-mail). */
+function confirmar(string $url, string $mensagem): void
+{
+    $_SESSION['pcn_confirmacao'] = $mensagem;
+    header('Location: ' . $url);
+    exit();
+}
+function mostrarConfirmacao(): string
+{
+    $msg = $_SESSION['pcn_confirmacao'] ?? '';
+    unset($_SESSION['pcn_confirmacao']);
+    if (!is_string($msg) || $msg === '') return '';
+    return '<div class="alert alert-success alert-dismissible fade show pc-confirmacao" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> ' . h($msg) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div>';
 }

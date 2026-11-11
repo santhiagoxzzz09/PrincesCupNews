@@ -144,7 +144,10 @@ $lista = $pdo
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/pro.css">
+    <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
+        __DIR__ . "/../css/pro.css",
+    ) ?>">
+<?= temaCss() ?>
 </head>
 <body>
 <div id="sidebarOverlay"></div>
@@ -242,7 +245,7 @@ $lista = $pdo
                                 file_exists("../img/escudos/" . $t["escudo"])
                             ): ?><img src="../img/escudos/<?= h(
     $t["escudo"],
-) ?>" style="width:60px;height:60px;object-fit:contain;"><?php else: ?><span style="font-size:1.1rem;font-weight:900;color:#fff;"><?= h(
+                            ) ?>" style="width:60px;height:60px;object-fit:contain;"><?php else: ?><span style="font-size:1.1rem;font-weight:900;color:#495057;"><?= h(
     $t["sigla"],
 ) ?></span><?php endif; ?>
                         </div>
@@ -292,6 +295,6 @@ $lista = $pdo
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
 </body>
 </html>

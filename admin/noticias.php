@@ -146,7 +146,10 @@ $lista = $pdo
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/pro.css">
+    <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
+        __DIR__ . "/../css/pro.css",
+    ) ?>">
+<?= temaCss() ?>
 </head>
 <body>
 <div id="sidebarOverlay"></div>
@@ -315,6 +318,6 @@ $v
     </div>
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
 </body>
 </html>

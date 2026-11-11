@@ -4,6 +4,7 @@ $pageClasse = "jogos-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";
 require_once "includes/auth.php";
+requirePortalAccess("jogos.php");
 
 $pdo = getDB();
 $rodada =
@@ -35,12 +36,13 @@ function statusLabel(string $s): string
     $map = [
         "finalizado" => ["Finalizado", "finalizado"],
         "agendado" => ["Agendado", "agendado"],
-        "em_andamento" => ["Em andamento", "em_andamento"],
+        "em_andamento" => ["AO VIVO", "em_andamento"],
         "adiado" => ["Adiado", "adiado"],
         "cancelado" => ["Cancelado", "adiado"],
     ];
     $l = $map[$s] ?? [$s, "agendado"];
-    return "<span class=\"status-badge status-{$l[1]}\">{$l[0]}</span>";
+    $ariaLabel = $s === "em_andamento" ? ' aria-label="Jogo acontecendo neste momento"' : "";
+    return "<span class=\"status-badge status-{$l[1]}\"{$ariaLabel}>{$l[0]}</span>";
 }
 
 require_once "includes/header.php";
@@ -49,22 +51,23 @@ require_once "includes/header.php";
     <div class="container">
         <div class="breadcrumb-pc"><a href="index.php">Início</a><span class="sep">/</span><span>Jogos</span></div>
         <span class="page-kicker">Temporada 2026</span>
-        <h1>Jogos</h1>
-        <p>Calendário oficial, resultados e próximos confrontos da Princes Cup.</p>
+        <h1>Jogos e resultados</h1>
+        <p>Confira os jogos cadastrados, organizados por rodada. A página mostra apenas informações registradas pela organização.</p>
     </div>
 </section>
 
 <div class="container section-spacing page-shell-pro">
-    <div class="eyebrow games-calendar-label">Calendário de jogos</div>
+    <p id="jogos-conexao" class="community-muted small" role="status" data-url="<?= h(url('jogos-dados.php')) ?>">Os placares atualizam automaticamente a cada 5 segundos.</p>
+    <p class="filter-label">Escolha a rodada</p>
     <div class="round-tabs-pro">
-        <a href="jogos.php" class="<?= !$rodada ? "active" : "" ?>">Todas</a>
+        <a href="jogos.php" class="<?= !$rodada ? "active" : "" ?>">Todas as rodadas</a>
         <?php for (
             $r = 1;
             $r <= $totalRodadas;
             $r++
         ): ?><a href="jogos.php?rodada=<?= $r ?>" class="<?= $rodada === $r
     ? "active"
-    : "" ?>">R<?= $r ?></a><?php endfor; ?>
+    : "" ?>">Rodada <?= $r ?></a><?php endfor; ?>
     </div>
 
     <?php if ($porRodada): ?>
@@ -72,24 +75,17 @@ require_once "includes/header.php";
         <?php foreach ($porRodada as $numRod => $jogsRod): ?>
         <section class="round-block-pro">
             <header class="round-heading-pro">
-                <div><span>Rodada</span><strong><?= $numRod ?></strong></div>
+                <div><strong><?= (int) $numRod ?>ª RODADA</strong></div>
                 <small><?= count($jogsRod) ?> jogo<?= count($jogsRod) === 1
      ? ""
      : "s" ?></small>
             </header>
             <div class="round-matches-pro">
             <?php foreach ($jogsRod as $j): ?>
-            <article class="match-row-pro <?= h($j["status"]) ?>">
-                <div class="match-date-pro">
-                    <strong><?= date(
-                        "d",
-                        strtotime($j["data_hora"]),
-                    ) ?></strong>
-                    <span><?= date("m", strtotime($j["data_hora"])) ?></span>
-                    <small><?= date(
-                        "H:i",
-                        strtotime($j["data_hora"]),
-                    ) ?></small>
+            <article class="match-row-pro match-card-pro <?= h($j["status"]) ?>" data-partida="<?= (int)$j['id'] ?>">
+                <div class="match-card-heading">
+                    <span class="match-card-date">Rodada <?= (int) $numRod ?> · <?= h(date("d/m/Y · H:i", strtotime($j["data_hora"]))) ?></span>
+                    <?= statusLabel($j["status"]) ?>
                 </div>
                 <div class="match-main-pro">
                     <div class="match-team-pro home"><?= escudoTime(
@@ -115,14 +111,11 @@ require_once "includes/header.php";
                     <div class="match-team-pro away"><?= escudoTime(
                         $j["esc_fora"],
                         $j["sigla_fora"],
-                    ) ?><span><?= h($j["time_fora"]) ?></span></div>
+                    ) ?><span><?= h($j["time_fora"]) ?></span>                    </div>
                 </div>
                 <div class="match-meta-pro">
-                    <?= statusLabel($j["status"]) ?>
-                    <?php if ($j["local"]): ?><span><?= h(
-    $j["local"],
-) ?></span><?php endif; ?>
-                    <a class="match-detail-link" href="jogo.php?id=<?= (int) $j['id'] ?>">Ver partida <i class="bi bi-arrow-right"></i></a>
+                    <?php if (trim((string) $j["local"]) !== ""): ?><span class="match-card-venue"><i class="bi bi-geo-alt" aria-hidden="true"></i><?= h($j["local"]) ?></span><?php endif; ?>
+                    <a class="match-detail-link result-status" href="jogo.php?id=<?= (int) $j['id'] ?>" aria-label="Ver partida: <?= h($j['time_casa'] . ' contra ' . $j['time_fora']) ?>">Ver jogo <i class="bi bi-arrow-right"></i></a>
                 </div>
             </article>
             <?php endforeach; ?>
@@ -134,4 +127,5 @@ require_once "includes/header.php";
     <div class="empty-state-pro archive-empty"><strong>Nenhum jogo encontrado.</strong><span>Não há confrontos cadastrados para este filtro.</span></div>
     <?php endif; ?>
 </div>
+<script src="<?= url('js/jogos-atualizacoes.js') ?>" defer></script>
 <?php require_once "includes/footer.php"; ?>

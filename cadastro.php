@@ -59,6 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     ) ?>">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/pro.css">
+<?= temaCss() ?>
 </head>
 <body class="auth-page login-page register-page">
 <div class="auth-card login-card register-card">
@@ -106,12 +107,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <label class="form-label" for="senha">Senha</label>
             <div class="input-group"><span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
             <input type="password" class="form-control" id="senha" name="senha" placeholder="Mínimo 8 caracteres" required minlength="8">
-            <button type="button" class="input-group-text bg-light" id="toggleSenha" style="cursor:pointer;border-left:0;"><i class="bi bi-eye" id="iconeOlho"></i></button></div>
+            <button type="button" class="input-group-text bg-light border-start-0" data-toggle-password="senha" aria-label="Mostrar senha" style="cursor:pointer;"><i class="bi bi-eye" aria-hidden="true"></i></button></div>
         </div>
         <div class="mb-4">
             <label class="form-label" for="senha2">Confirmar senha</label>
             <div class="input-group"><span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
-            <input type="password" class="form-control" id="senha2" name="senha2" placeholder="Repita a senha" required></div>
+            <input type="password" class="form-control" id="senha2" name="senha2" placeholder="Repita a senha" required>
+            <button type="button" class="input-group-text bg-light border-start-0" data-toggle-password="senha2" aria-label="Mostrar senha de confirmação" style="cursor:pointer;"><i class="bi bi-eye" aria-hidden="true"></i></button></div>
         </div>
         <button type="submit" class="btn w-100 py-2 fw-700 register-submit"><i class="bi bi-person-plus"></i> Criar Conta</button>
     </form>
@@ -122,9 +124,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
 <script>
-document.getElementById('toggleSenha')?.addEventListener('click',()=>{
-    const i=document.getElementById('senha'),ic=document.getElementById('iconeOlho');
-    i.type=i.type==='password'?'text':'password';ic.className=i.type==='password'?'bi bi-eye':'bi bi-eye-slash';
+document.querySelectorAll('[data-toggle-password]').forEach(button => {
+    button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        const icon = button.querySelector('i');
+        const mostrar = input.type === 'password';
+        input.type = mostrar ? 'text' : 'password';
+        icon.className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+        button.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    });
 });
 </script>
 </body>
