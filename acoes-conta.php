@@ -27,6 +27,10 @@ try {
             $conteudo = is_string($_POST['conteudo'] ?? null) ? $_POST['conteudo'] : '';
             // Um único rascunho, limitado em tamanho, preserva o texto após erros.
             $_SESSION['rascunho_comentario'] = ['noticia_id' => $noticiaId, 'conteudo' => mb_substr($conteudo, 0, 1000)];
+            require_once __DIR__ . '/includes/limite-login.php';
+            if (!dentroDoLimite($pdo, 'comentario:' . (int) $_SESSION['usuario_id'], 10)) {
+                throw new InvalidArgumentException('Você enviou muitos comentários em pouco tempo. Aguarde alguns minutos e tente de novo.');
+            }
             $censurado = enviarComentario($pdo, (int) $_SESSION['usuario_id'], $noticiaId, $conteudo);
             unset($_SESSION['rascunho_comentario']);
             redirecionar(

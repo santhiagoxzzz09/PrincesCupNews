@@ -21,6 +21,7 @@ if (!$time) {
     exit();
 }
 $pageTitulo = $time["nome"];
+$pageDescricao = "Campanha, elenco, próximos jogos e resultados do " . $time["nome"] . " na Princes Cup.";
 $pageClasse = "club-page";
 
 $st = $pdo->prepare("SELECT j.*,COALESCE((SELECT SUM(gols) FROM artilheiros a JOIN jogos p ON p.id=a.jogo_id WHERE p.status='finalizado' AND a.tipo<>'contra' AND a.jogador_id=j.id),0) gols,COALESCE((SELECT SUM(quantidade) FROM assistencias a JOIN jogos p ON p.id=a.jogo_id WHERE p.status='finalizado' AND a.jogador_id=j.id),0) assistencias FROM jogadores j WHERE j.time_id=? AND j.ativo=1 ORDER BY FIELD(j.posicao,'Goleiro','Zagueiro','Lateral','Volante','Meia','Atacante'),j.numero,j.nome");
@@ -97,7 +98,7 @@ require "includes/header.php";
 
         <?php if ($artilheiro || $garcom): ?>
         <div class="ct-highlights">
-            <?php foreach ([[$artilheiro, 'Artilheiro do time', 'gols', 'gol', 'gols', 'bi-dribbble'], [$garcom, 'Garçom do time', 'assistencias', 'assistência', 'assistências', 'bi-arrow-return-right']] as [$p, $titulo, $campo, $sing, $plur, $icone]): if (!$p) continue; ?>
+            <?php foreach ([[$artilheiro, 'Artilheiro do time', 'gols', 'gol', 'gols', 'pc-ico-bola'], [$garcom, 'Garçom do time', 'assistencias', 'assistência', 'assistências', 'bi-arrow-return-right']] as [$p, $titulo, $campo, $sing, $plur, $icone]): if (!$p) continue; ?>
                 <a class="ct-highlight" href="jogador.php?id=<?= (int) $p['id'] ?>">
                     <span class="ct-hl-photo"><?= fotoJogador($p['foto'], $p['nome']) ?></span>
                     <span class="ct-hl-text"><small><i class="bi <?= $icone ?>" aria-hidden="true"></i> <?= $titulo ?></small><strong><?= h($p['apelido'] ?: $p['nome']) ?></strong></span>

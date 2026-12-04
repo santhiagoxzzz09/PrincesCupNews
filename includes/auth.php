@@ -138,7 +138,7 @@ function requirePortalAccess(string $retorno = "index.php"): void
     <title>Acesso para usuários | Princes Cup News</title>
     <link rel="stylesheet" href="<?= h(url("vendor/bootstrap/bootstrap.min.css")) ?>">
     <link rel="stylesheet" href="<?= h(url("vendor/bootstrap-icons/bootstrap-icons.css")) ?>">
-    <link rel="stylesheet" href="<?= h(url("css/style.css")) ?>">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="<?= h(url("css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"))) ?>">
 <?= temaCss() ?>
 </head>

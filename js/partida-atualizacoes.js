@@ -8,7 +8,7 @@
             const start = Number(clock.dataset.clockStart);
             const end = Number(clock.dataset.clockEnd) || Math.floor(Date.now() / 1000);
             const minute = Math.max(0, Math.floor((end - start) / 60));
-            clock.textContent = `${String(minute).padStart(2, '0')}′`;
+            clock.textContent = clock.dataset.clockIntervalo === '1' ? 'Intervalo' : `${String(minute).padStart(2, '0')}′`;
         });
     };
 

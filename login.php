@@ -4,6 +4,7 @@ require_once __DIR__ . "/includes/config.php";
 require_once "includes/db.php";
 require_once "includes/functions.php";
 require_once "includes/auth.php";
+require_once "includes/limite-login.php";
 $retorno = retornoSeguro($_POST["retorno"] ?? $_GET["retorno"] ?? "index.php");
 require_once "includes/admin-migration.php";
 $tipo = ($_POST["tipo"] ?? $_GET["tipo"] ?? "usuario") === "admin" ? "admin" : "usuario";
@@ -29,6 +30,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $erro = "Preencha e-mail e senha.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erro = "E-mail inválido.";
+    } elseif (($esperaLogin = minutosBloqueioLogin(getDB(), $tipo, $email)) > 0) {
+        $erro = "Muitas tentativas seguidas. Aguarde " . $esperaLogin . ($esperaLogin === 1 ? " minuto" : " minutos") . " e tente de novo, ou use \"Esqueci minha senha\".";
     } else {
         $pdo = getDB();
         if ($tipo === "admin") {
@@ -40,6 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $admin = $stmt->fetch();
             $senhaValida = $admin && password_verify($senha, $admin["senha"]);
             if ($admin && $senhaValida) {
+                limparFalhasLogin($pdo, $tipo, $email);
                 session_regenerate_id(true);
                 unset($_SESSION["usuario_id"], $_SESSION["usuario_nome"]);
                 $_SESSION["admin_id"] = $admin["id"];
@@ -54,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "Bem-vindo ao painel, " . $admin["nome"] . "!",
                 );
             } else {
+                registrarFalhaLogin($pdo, $tipo, $email);
                 $erro = "Credenciais de administrador inválidas.";
             }
         } else {
@@ -63,12 +68,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->execute([$email]);
             $user = $stmt->fetch();
             if ($user && password_verify($senha, $user["senha"])) {
+                limparFalhasLogin($pdo, $tipo, $email);
                 session_regenerate_id(true);
                 $_SESSION["usuario_id"] = $user["id"];
                 $_SESSION["usuario_auth"] = hash("sha256", $user["senha"]);
                 $_SESSION["usuario_nome"] = $user["nome"];
                 redirecionar($retorno, "Bem-vindo, " . $user["nome"] . "!");
             } else {
+                registrarFalhaLogin($pdo, $tipo, $email);
                 $erro = "E-mail ou senha incorretos.";
             }
         }
@@ -79,6 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Login | Princes Cup News</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
@@ -86,8 +94,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/pro.css">
+    <link rel="stylesheet" href="<?= h(url("css/style.css?v=" . filemtime(__DIR__ . "/css/style.css"))) ?>">
+    <link rel="stylesheet" href="<?= h(url("css/pro.css?v=" . filemtime(__DIR__ . "/css/pro.css"))) ?>">
 <?= temaCss() ?>
 </head>
 <body class="auth-page login-page">
@@ -97,18 +105,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <img src="<?= url(
                 "img/escudos/logo.jpg",
             ) ?>" alt="" class="login-brand-mark">
-            <span class="login-brand-copy"><strong>PRINCES CUP</strong><small>NEWS · TEMPORADA 2026</small></span>
+            <span class="login-brand-copy"><strong>PRINCES CUP</strong><small>NEWS · TEMPORADA <?= h(APP_SEASON) ?></small></span>
         </a>
     </div>
     <span class="login-eyebrow">Acesso ao portal</span>
-    <h2 class="auth-title">Fazer Login</h2>
+    <h1 class="auth-title">Fazer login</h1>
     <p class="auth-sub">Comente nas notícias e acompanhe seu time favorito.</p>
 
     <?php if ($acesso === "restrito"): ?>
         <div class="alert alert-warning"><i class="bi bi-shield-exclamation"></i> Crie uma conta ou entre para consultar as informações do campeonato.</div>
     <?php endif; ?>
     <?php if ($erro): ?>
-        <div class="alert alert-danger"><i class="bi bi-x-circle"></i> <?= h(
+        <div class="alert alert-danger" role="alert"><i class="bi bi-x-circle" aria-hidden="true"></i> <?= h(
             $erro,
         ) ?></div>
     <?php endif; ?>
@@ -127,7 +135,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <label class="form-label" for="email">E-mail</label>
             <div class="input-group">
                 <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
-                <input type="email" class="form-control" id="email" name="email" placeholder="seu@email.com" value="<?= h(
+                <input type="email" class="form-control" id="email" name="email" placeholder="seu@email.com" autocomplete="email" value="<?= h(
                     $_POST["email"] ?? "",
                 ) ?>" required autofocus>
             </div>
@@ -136,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <label class="form-label" for="senha">Senha</label>
             <div class="input-group">
                 <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
-                <input type="password" class="form-control" id="senha" name="senha" placeholder="••••••••" required>
+                <input type="password" class="form-control" id="senha" name="senha" placeholder="••••••••" autocomplete="current-password" required>
                 <button type="button" class="input-group-text bg-light border-start-0" id="toggleSenha" aria-label="Mostrar ou ocultar senha" style="cursor:pointer;"><i class="bi bi-eye" id="iconeOlho"></i></button>
             </div>
         </div>
@@ -149,7 +157,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
-<script>
+<script<?= nonce() ?>>
 document.querySelectorAll('input[name=tipo]').forEach(input => input.addEventListener('change', () => { document.getElementById('link-recuperacao').href = 'esqueci-senha.php?tipo=' + input.value; }));
 document.getElementById('toggleSenha').addEventListener('click', () => {
     const i = document.getElementById('senha');

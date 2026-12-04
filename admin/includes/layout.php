@@ -8,6 +8,7 @@ function adminInicio(string $titulo): void
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <title><?= h($titulo) ?> | Princes Cup News</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
@@ -15,7 +16,7 @@ function adminInicio(string $titulo): void
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="<?= url("css/style.css") ?>">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="<?= url(
         "css/pro.css?v=" . filemtime(__DIR__ . "/../../css/pro.css"),
     ) ?>">

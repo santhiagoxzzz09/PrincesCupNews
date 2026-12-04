@@ -26,11 +26,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 sumulaIniciar($pdo, $id, $versao);
                 confirmar('sumula.php?jogo=' . $id, 'Partida iniciada! O placar começa em 0 × 0. Use os botões "Gol" quando a bola entrar.');
             case 'gol':
-                $r = sumulaAdicionarGol($pdo, $id, $versao, (int) ($_POST['time_gol'] ?? 0), (string) ($_POST['autor'] ?? ''), (string) ($_POST['tipo'] ?? 'normal'), $_POST['minuto'] ?? '', (string) ($_POST['assistente'] ?? ''));
+                // Ao vivo o minuto vem do relógio da partida; só em jogo encerrado ele é digitado
+                $r = sumulaAdicionarGol($pdo, $id, $versao, (int) ($_POST['time_gol'] ?? 0), (string) ($_POST['autor'] ?? ''), (string) ($_POST['tipo'] ?? 'normal'), isset($_POST['minuto']) ? (string) $_POST['minuto'] : null, (string) ($_POST['assistente'] ?? ''));
                 confirmar('sumula.php?jogo=' . $id, 'Gol de ' . $r['autor'] . ' aos ' . $r['minuto'] . ' min registrado' . ($r['assistente'] ? ', com assistência de ' . $r['assistente'] : '') . '.');
             case 'remover':
                 sumulaRemoverGol($pdo, $id, $versao, (string) ($_POST['lance'] ?? ''));
                 confirmar('sumula.php?jogo=' . $id, 'Gol removido. O placar foi corrigido.');
+            case 'intervalo':
+                sumulaIniciarIntervalo($pdo, $id, $versao);
+                confirmar('sumula.php?jogo=' . $id, 'Intervalo iniciado. O relógio parou; o portal mostra "Intervalo".');
+            case 'segundo_tempo':
+                sumulaIniciarSegundoTempo($pdo, $id, $versao);
+                confirmar('sumula.php?jogo=' . $id, '2º tempo iniciado! O relógio voltou a contar de onde parou.');
             case 'encerrar':
                 sumulaEncerrar($pdo, $id, $versao);
                 confirmar('sumula.php?jogo=' . $id, 'Partida encerrada. O resultado já conta na classificação.');
@@ -69,10 +76,11 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
 <title>Súmula da partida | Admin</title>
 <link rel="stylesheet" href="<?= url('vendor/bootstrap/bootstrap.min.css') ?>">
 <link rel="stylesheet" href="<?= url('vendor/bootstrap-icons/bootstrap-icons.css') ?>">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
 <link rel="stylesheet" href="<?= url('css/pro.css?v=' . filemtime(__DIR__ . '/../css/pro.css')) ?>">
 <link rel="stylesheet" href="<?= url('css/sumula.css?v=' . filemtime(__DIR__ . '/../css/sumula.css')) ?>">
 <?= temaCss() ?>
@@ -88,7 +96,7 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
       <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
       <h1 class="h4 mb-0">Súmula da partida</h1>
     </div>
-    <a class="btn btn-outline-primary btn-sm" href="estatisticas.php?aba=cartoes"><i class="bi bi-file-earmark-fill"></i> Cartões</a>
+    <a class="btn btn-outline-primary btn-sm" href="estatisticas.php?aba=cartoes"><i class="bi pc-ico-cartao"></i> Cartões</a>
   </div>
 
   <div class="admin-page-content lc-page">
@@ -146,17 +154,17 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
     foreach ($model['jogadores'] as $key => $p) $jogadoresPorTime[$p['time_id']][$key] = $p;
     $times = [$casaId => ['nome' => $j['casa'], 'sigla' => $jogoAtual['sigla_casa'] ?? '', 'escudo' => $jogoAtual['esc_casa'] ?? null, 'gols' => (int) $j['gols_casa']],
               $foraId => ['nome' => $j['fora'], 'sigla' => $jogoAtual['sigla_fora'] ?? '', 'escudo' => $jogoAtual['esc_fora'] ?? null, 'gols' => (int) $j['gols_fora']]];
-    $clockStart = !empty($j['inicio_em']) ? strtotime($j['inicio_em']) : null;
-    $clockEnd = !empty($j['fim_em']) ? strtotime($j['fim_em']) : null;
+    $relogio = relogioPartida($j);
+    $fase = $relogio['fase'] ?? null;
 ?>
     <a class="lc-back" href="sumula.php"><i class="bi bi-arrow-left"></i> Trocar de partida</a>
 
     <!-- PLACAR -->
     <section class="lc-scoreboard is-<?= h($j['status']) ?>" aria-label="Placar">
       <div class="lc-score-top">
-        <span class="lc-status"><i></i><?= $statusNome[$j['status']] ?? $j['status'] ?></span>
+        <span class="lc-status<?= $fase === 'intervalo' ? ' is-intervalo' : '' ?>"><i></i><?= $fase === 'intervalo' ? 'Intervalo' : ($statusNome[$j['status']] ?? $j['status']) ?><?= $fase === '2t' ? ' · 2º tempo' : ($fase === '1t' ? ' · 1º tempo' : '') ?></span>
         <span>Rodada <?= (int) $j['rodada'] ?> · <?= date('d/m/Y H:i', strtotime($j['data_hora'])) ?></span>
-        <?php if ($clockStart): ?><span class="lc-clock" data-match-clock data-clock-start="<?= $clockStart ?>" data-clock-end="<?= $clockEnd ?: '' ?>"><?= sprintf('%02d′', (int) floor(max(0, ($clockEnd ?? time()) - $clockStart) / 60)) ?></span><?php endif; ?>
+        <?= relogioPartidaHtml($relogio, 'lc-clock') ?>
       </div>
       <div class="lc-score-main">
         <?php foreach ([$casaId, 'placar', $foraId] as $slot):
@@ -193,11 +201,17 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
             <div class="lc-timeline-empty"><i class="bi bi-hand-index-thumb"></i><p>Nenhum gol ainda. Quando sair um gol, clique no botão <b>Gol</b> do time que marcou, no placar acima.</p></div>
           <?php else: ?>
             <ol class="lc-timeline">
-              <?php foreach ($lances['gols'] as $g):
+              <?php $marcoFeito = false; $minIntervalo = $relogio['minuto_intervalo'] ?? null;
+              foreach (array_merge($lances['gols'], [null]) as $g):
+                  if ($minIntervalo !== null && !$marcoFeito && ($g === null || $g['minuto'] === null || $g['minuto'] > $minIntervalo)): $marcoFeito = true;
+                      $pc = [$casaId => 0, $foraId => 0];
+                      foreach ($lances['gols'] as $x) if ($x['minuto'] !== null && $x['minuto'] <= $minIntervalo) $pc[$x['time_gol']]++; ?>
+                <li class="lc-marco"><span class="lc-min"><?= $minIntervalo ?>′</span><span><i class="bi bi-cup-hot"></i> Intervalo · <?= $pc[$casaId] ?> × <?= $pc[$foraId] ?></span></li>
+              <?php endif; if ($g === null) continue;
                   $lado = $g['time_gol'] === $casaId ? 'casa' : 'fora'; ?>
                 <li class="is-<?= $lado ?>">
                   <span class="lc-min"><?= $g['minuto'] !== null ? (int) $g['minuto'] . '′' : '—' ?></span>
-                  <span class="lc-ball"><i class="bi bi-dribbble"></i></span>
+                  <span class="lc-ball"><i class="bi pc-ico-bola"></i></span>
                   <div class="lc-desc">
                     <strong><?= h($g['nome']) ?><?= $g['tipo'] !== 'normal' ? ' <em class="lc-tag lc-tag-' . h($g['tipo']) . '">' . $tiposGol[$g['tipo']] . '</em>' : '' ?></strong>
                     <small>
@@ -226,6 +240,21 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
 
         <!-- AÇÕES -->
         <aside class="lc-card lc-side">
+          <?php if ($live && $fase === '1t'): ?>
+            <h2><i class="bi bi-cup-hot-fill"></i> Intervalo</h2>
+            <p>Quando o juiz apitar o fim do 1º tempo, clique abaixo. O relógio para e o portal mostra <b>Intervalo</b>. Você ainda pode registrar gols.</p>
+            <form method="post" class="mb-3">
+              <?= inputCsrf() ?><input type="hidden" name="acao" value="intervalo"><input type="hidden" name="versao" value="<?= h($model['versao']) ?>">
+              <button class="btn btn-warning w-100 lc-break-btn"><i class="bi bi-pause-circle-fill"></i> Iniciar intervalo</button>
+            </form>
+          <?php elseif ($live && $fase === 'intervalo'): ?>
+            <h2><i class="bi bi-play-circle-fill"></i> 2º tempo</h2>
+            <p>Intervalo desde o minuto <b><?= (int) $relogio['minuto_intervalo'] ?></b>. Quando a bola voltar a rolar, clique abaixo: o relógio continua de onde parou.</p>
+            <form method="post" class="mb-3">
+              <?= inputCsrf() ?><input type="hidden" name="acao" value="segundo_tempo"><input type="hidden" name="versao" value="<?= h($model['versao']) ?>">
+              <button class="btn btn-primary w-100 lc-break-btn"><i class="bi bi-play-fill"></i> Iniciar 2º tempo</button>
+            </form>
+          <?php endif; ?>
           <?php if ($live): ?>
             <h2><i class="bi bi-flag-fill"></i> Fim de jogo</h2>
             <p>Quando o juiz encerrar, clique abaixo. O resultado <b><?= $times[$casaId]['gols'] ?> × <?= $times[$foraId]['gols'] ?></b> passa a contar na classificação.</p>
@@ -273,7 +302,7 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
             <input type="hidden" name="versao" value="<?= h($model['versao']) ?>">
             <input type="hidden" name="time_gol" id="golTime">
             <div class="modal-header">
-              <h2 class="modal-title" id="modalGolTitulo"><i class="bi bi-dribbble"></i> <span>Gol do <span id="golTimeNome"></span></span></h2>
+              <h2 class="modal-title" id="modalGolTitulo"><i class="bi pc-ico-bola"></i> <span>Gol do <span id="golTimeNome"></span></span></h2>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <div class="modal-body">
@@ -311,15 +340,19 @@ $tiposGol = ['normal' => 'Gol', 'penalti' => 'Pênalti', 'falta' => 'Falta', 'co
                 <?php endforeach; ?>
               </fieldset>
 
+              <?php if ($live): ?>
+              <p class="lc-auto-min"><i class="bi bi-stopwatch" aria-hidden="true"></i> <span>O minuto do gol é registrado <b>automaticamente</b> pelo relógio da partida: <b id="golMinutoAuto"></b></span></p>
+              <?php else: ?>
               <fieldset class="lc-field">
                 <legend><span id="numMinuto">4</span> Em que minuto?</legend>
                 <div class="lc-minute">
                   <button type="button" data-min="-1" aria-label="Menos um minuto">−</button>
                   <input type="number" name="minuto" id="golMinuto" min="0" max="150" inputmode="numeric" required aria-describedby="golMinutoAjuda">
                   <button type="button" data-min="1" aria-label="Mais um minuto">+</button>
-                  <small id="golMinutoAjuda"><?= $live ? 'Preenchido com o tempo atual do relógio. Ajuste se precisar.' : 'Informe o minuto do gol.' ?></small>
+                  <small id="golMinutoAjuda">Informe o minuto do gol.</small>
                 </div>
               </fieldset>
+              <?php endif; ?>
               <div class="alert alert-danger mb-0" id="golErro" role="alert" hidden></div>
             </div>
             <div class="modal-footer">

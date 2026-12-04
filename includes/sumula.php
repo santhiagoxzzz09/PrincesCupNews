@@ -26,12 +26,13 @@ function sumulaSalvar(PDO $pdo,int $id,array $post):void {
         if(!in_array($j['status'],['em_andamento','finalizado'],true))throw new InvalidArgumentException('Inicie a partida antes de registrar gols e assistências.');
         if(!is_string($post['versao']??null)||!hash_equals($model['versao'],$post['versao']))throw new InvalidArgumentException('A partida ou seus registros mudaram em outra aba. Recarregue a página para conferir os números antes de salvar.');
         $input=$post['jogadores']??[];if(!is_array($input)||count($input)!==count($model['jogadores'])||array_diff_key($input,$model['jogadores']))throw new InvalidArgumentException('A lista de jogadores está incompleta. Recarregue a página e tente novamente.');
-        $values=[];$totals=[(int)$j['time_casa_id']=>['pro'=>0,'contra'=>0,'assistencias'=>0],(int)$j['time_fora_id']=>['pro'=>0,'contra'=>0,'assistencias'=>0]];
+        $values=[];$totals=[(int)$j['time_casa_id']=>['pro'=>0,'contra'=>0,'assistencias'=>0,'parada'=>0],(int)$j['time_fora_id']=>['pro'=>0,'contra'=>0,'assistencias'=>0,'parada'=>0]];
         foreach($model['jogadores'] as $key=>$p){
             if(!isset($input[$key])||!is_array($input[$key]))throw new InvalidArgumentException('Preencha os números de todos os jogadores.');
             foreach(['normal','penalti','falta','contra','assistencias'] as $field){
                 $v=inteiroIntervalo($input[$key][$field]??'',0,99,$p['nome'].' — '.$field);$values[$key][$field]=$v;
                 $totals[$p['time_id']][in_array($field,['contra','assistencias'],true)?$field:'pro']+=$v;
+                if(in_array($field,['penalti','falta'],true))$totals[$p['time_id']]['parada']+=$v;
                 if(in_array($field,['normal','assistencias'],true)||isset($post['eventos'][$key][$field])){
                     $postedMinutes=$post['eventos'][$key][$field]??null;
                     if($postedMinutes===null){
@@ -70,7 +71,7 @@ function sumulaSalvar(PDO $pdo,int $id,array $post):void {
         foreach([[(int)$j['time_casa_id'],(int)$j['time_fora_id'],(int)$j['gols_casa'],$j['casa']],[(int)$j['time_fora_id'],(int)$j['time_casa_id'],(int)$j['gols_fora'],$j['fora']]] as [$time,$opponent,$score,$name]){
             $score=$scores[$time];
             if($totals[$time]['pro']+$totals[$opponent]['contra']>$score)throw new InvalidArgumentException($name.': os gols registrados ultrapassam o placar de '.$score.'. Confira os números ou corrija o resultado do jogo.');
-            if($totals[$time]['assistencias']>max(0,$score-$totals[$opponent]['contra']))throw new InvalidArgumentException($name.': há mais assistências que gols possíveis. Gols contra do adversário não recebem assistência.');
+            if($totals[$time]['assistencias']>max(0,$score-$totals[$opponent]['contra']-$totals[$time]['parada']))throw new InvalidArgumentException($name.': há mais assistências que gols possíveis. Gols de pênalti, de falta e gols contra não recebem assistência.');
         }
         if($j['status']==='em_andamento') {
             $finish=($post['encerrar']??'')==='1';
@@ -101,8 +102,51 @@ function sumulaIniciar(PDO $pdo,int $id,string $version):void {
     $st=$pdo->prepare('SELECT id FROM jogos WHERE id=? FOR UPDATE');$st->execute([$id]);$m=sumulaCarregar($pdo,$id);
     if($m['jogo']['status']!=='agendado'||!hash_equals($m['versao'],$version))throw new InvalidArgumentException('O jogo foi alterado. Recarregue a página antes de iniciar.');
     foreach($m['jogadores'] as $p)if($p['normal']+$p['penalti']+$p['falta']+$p['contra']+$p['assistencias']>0)throw new InvalidArgumentException('Este jogo agendado tem registros antigos. Confira-os antes de iniciar.');
-    $pdo->prepare("UPDATE jogos SET status='em_andamento',gols_casa=0,gols_fora=0,inicio_em=NOW(),fim_em=NULL WHERE id=?")->execute([$id]);
+    $pdo->prepare("UPDATE jogos SET status='em_andamento',gols_casa=0,gols_fora=0,inicio_em=NOW(),fim_em=NULL,intervalo_em=NULL,segundo_tempo_em=NULL WHERE id=?")->execute([$id]);
  });
+}
+
+/**
+ * Minuto em que um gol registrado AGORA entra na súmula, pelo relógio da partida.
+ * Segue a contagem do futebol: com 24min10s de jogo o gol é do 25′.
+ * No intervalo (ou depois do apito final dele), vale o minuto em que o 1º tempo acabou.
+ */
+function sumulaMinutoDoGol(array $jogo, ?int $agora = null): ?int
+{
+    $r = relogioPartida($jogo, $agora);
+    if (!$r) return null;
+    if ($r['fase'] === 'intervalo') return max(1, min(150, (int) $r['minuto_intervalo']));
+    return max(1, min(150, $r['minuto'] + 1));
+}
+
+/* =====================================================================
+   INTERVALO
+   O relógio para no intervalo e volta a contar no 2º tempo, de onde parou.
+   ===================================================================== */
+
+/** Começa o intervalo (só no 1º tempo de uma partida em andamento). */
+function sumulaIniciarIntervalo(PDO $pdo, int $id, string $versao): void
+{
+    executarTransacao($pdo, function () use ($pdo, $id, $versao) {
+        $pdo->prepare('SELECT id FROM jogos WHERE id=? FOR UPDATE')->execute([$id]);
+        $m = sumulaCarregar($pdo, $id); $j = $m['jogo'];
+        if ($j['status'] !== 'em_andamento') throw new InvalidArgumentException('Só é possível iniciar o intervalo de uma partida em andamento.');
+        if (!hash_equals($m['versao'], $versao)) throw new InvalidArgumentException('A partida mudou em outra aba ou aparelho. Confira o placar e tente de novo.');
+        if (!empty($j['intervalo_em'])) throw new InvalidArgumentException('O intervalo desta partida já foi iniciado.');
+        $pdo->prepare('UPDATE jogos SET intervalo_em=NOW(), segundo_tempo_em=NULL WHERE id=?')->execute([$id]);
+    });
+}
+
+/** Termina o intervalo e começa o 2º tempo. */
+function sumulaIniciarSegundoTempo(PDO $pdo, int $id, string $versao): void
+{
+    executarTransacao($pdo, function () use ($pdo, $id, $versao) {
+        $pdo->prepare('SELECT id FROM jogos WHERE id=? FOR UPDATE')->execute([$id]);
+        $m = sumulaCarregar($pdo, $id); $j = $m['jogo'];
+        if ($j['status'] !== 'em_andamento' || empty($j['intervalo_em']) || !empty($j['segundo_tempo_em'])) throw new InvalidArgumentException('O 2º tempo só pode começar depois do intervalo.');
+        if (!hash_equals($m['versao'], $versao)) throw new InvalidArgumentException('A partida mudou em outra aba ou aparelho. Confira o placar e tente de novo.');
+        $pdo->prepare('UPDATE jogos SET segundo_tempo_em=GREATEST(NOW(), intervalo_em) WHERE id=?')->execute([$id]);
+    });
 }
 
 
@@ -143,6 +187,8 @@ function sumulaAdicionarGol(PDO $pdo, int $id, string $versao, int $timeGol, str
     $timeAutor = (int) $model['jogadores'][$autor]['time_id'];
     if ($tipo === 'contra' && $timeAutor !== $adversario) throw new InvalidArgumentException('No gol contra, escolha o jogador do time adversário que marcou contra.');
     if ($tipo !== 'contra' && $timeAutor !== $timeGol) throw new InvalidArgumentException('Escolha um jogador do time que fez o gol.');
+    // Partida ao vivo sem minuto informado: usa o minuto do relógio da partida
+    if (($minuto === null || $minuto === '') && $j['status'] === 'em_andamento') $minuto = sumulaMinutoDoGol($j);
     $minuto = inteiroIntervalo((string) $minuto, 0, 150, 'Minuto');
 
     $post = sumulaPostBase($model);
@@ -150,7 +196,7 @@ function sumulaAdicionarGol(PDO $pdo, int $id, string $versao, int $timeGol, str
     $post['eventos'][$autor][$tipo][] = (string) $minuto;
     $nomeAssistente = null;
     if ($assistente !== '') {
-        if ($tipo === 'contra') throw new InvalidArgumentException('Gol contra não tem assistência.');
+        if ($tipo !== 'normal') throw new InvalidArgumentException(['penalti' => 'Gol de pênalti', 'falta' => 'Gol de falta', 'contra' => 'Gol contra'][$tipo] . ' não tem assistência.');
         if (!isset($model['jogadores'][$assistente]) || (int) $model['jogadores'][$assistente]['time_id'] !== $timeGol) throw new InvalidArgumentException('A assistência precisa ser de um jogador do mesmo time.');
         if ($assistente === $autor) throw new InvalidArgumentException('O autor do gol não pode dar a assistência para ele mesmo.');
         $post['jogadores'][$assistente]['assistencias'] = (string) ((int) $post['jogadores'][$assistente]['assistencias'] + 1);
@@ -183,7 +229,7 @@ function sumulaLances(array $model): array
     }
     usort($gols, fn($a, $b) => [($a['minuto'] === null ? 999 : $a['minuto']), $a['nome']] <=> [($b['minuto'] === null ? 999 : $b['minuto']), $b['nome']]);
     foreach ($gols as &$g) {
-        if ($g['tipo'] === 'contra') continue;
+        if ($g['tipo'] !== 'normal') continue; // pênalti, falta e gol contra não têm assistência
         foreach ($assists as &$a) {
             if (!$a['usada'] && $a['time'] === $g['time_gol'] && $a['minuto'] === $g['minuto'] && $a['key'] !== $g['key']) {
                 $a['usada'] = true; $g['assistencia'] = $a; break;

@@ -1,4 +1,5 @@
 <?php $pageTitulo = "Sobre";
+$pageDescricao = "Sobre o Princes Cup News: o portal que reúne notícias, jogos, classificação e estatísticas do campeonato.";
 $pageClasse = "about-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";

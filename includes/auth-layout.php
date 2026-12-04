@@ -17,8 +17,8 @@ function authInicio(string $titulo, string $descricao, string $icone = 'bi-perso
     <title><?= h($titulo) ?> | Princes Cup News</title>
     <link rel="stylesheet" href="<?= url('vendor/bootstrap/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= url('vendor/bootstrap-icons/bootstrap-icons.css') ?>">
-    <link rel="stylesheet" href="<?= url('css/style.css') ?>">
-    <link rel="stylesheet" href="<?= url('css/pro.css') ?>">
+    <link rel="stylesheet" href="<?= h(estilo('style.css')) ?>">
+    <link rel="stylesheet" href="<?= h(estilo('pro.css')) ?>">
 <?= temaCss() ?>
 </head>
 <body class="auth-page login-page pc-auth-split">
@@ -55,7 +55,7 @@ function authFim(string $tipo = 'usuario', bool $mostrarVoltar = true): void
     <p class="pc-auth-voltar"><a href="<?= url($tipo === 'admin' ? 'login.php?tipo=admin' : 'login.php') ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao login</a></p>
 <?php endif; ?>
 </main>
-<script>
+<script<?= nonce() ?>>
 document.querySelectorAll('form[data-loading-form]').forEach(f => f.addEventListener('submit', () => {
     const b = f.querySelector('button[type=submit]');
     if (b) { b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Enviando…'; }

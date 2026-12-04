@@ -117,7 +117,7 @@ authInicio('Crie sua nova senha', 'Olá, ' . $recuperacao['nome'] . '! Escolha u
     </div>
     <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Salvar nova senha</button>
 </form>
-<script>
+<script<?= nonce() ?>>
 (() => {
     const s = document.getElementById('nova-senha'), c = document.getElementById('confirmacao-senha');
     const forca = document.getElementById('senha-forca'), txt = forca.querySelector('small'), confere = document.getElementById('senha-confere');
@@ -129,7 +129,7 @@ authInicio('Crie sua nova senha', 'Olá, ' . $recuperacao['nome'] . '! Escolha u
         p = Math.min(p, 4);
         forca.dataset.nivel = v ? p : '';
         txt.textContent = v ? (v.length < 8 ? 'Faltam ' + (8 - v.length) + ' caracteres' : 'Força: ' + niveis[p]) : 'Mínimo de 8 caracteres.';
-        if (c.value) { const ok = c.value === v; confere.textContent = ok ? '✓ As senhas conferem' : 'As senhas ainda não são iguais'; confere.className = 'form-text senha-confere ' + (ok ? 'ok' : 'erro'); }
+        if (c.value) { const ok = c.value === v; confere.textContent = ok ? 'As senhas conferem' : 'As senhas ainda não são iguais'; confere.className = 'form-text senha-confere ' + (ok ? 'ok' : 'erro'); }
         else confere.textContent = '';
     };
     s.addEventListener('input', atualizar); c.addEventListener('input', atualizar);

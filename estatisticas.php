@@ -1,5 +1,6 @@
 <?php
 $pageTitulo = "Estatísticas";
+$pageDescricao = "Estatísticas da Princes Cup: artilheiros, líderes de assistências e cartões da temporada.";
 $pageClasse = "statistics-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";
@@ -98,11 +99,6 @@ require_once "includes/header.php";
 </section>
 <div class="container section-spacing page-shell-pro statistics-page-shell">
     
-    <nav class="stats-section-links" aria-label="Seções das estatísticas">
-        <a href="#artilheiros"><span class="stats-section-link-icon" aria-hidden="true"><i class="bi bi-dribbble"></i></span><span class="stats-section-link-copy"><strong>Gols por jogador</strong><small>Ranking de artilheiros</small></span><i class="bi bi-arrow-right stats-section-link-arrow" aria-hidden="true"></i></a>
-        <a href="#assistencias"><span class="stats-section-link-icon" aria-hidden="true"><i class="bi bi-people"></i></span><span class="stats-section-link-copy"><strong>Assistências</strong><small>Quem mais deu passes</small></span><i class="bi bi-arrow-right stats-section-link-arrow" aria-hidden="true"></i></a>
-        <a href="#cartoes"><span class="stats-section-link-icon cards" aria-hidden="true"><i class="bi bi-card-list"></i></span><span class="stats-section-link-copy"><strong>Cartões</strong><small>Amarelos e vermelhos</small></span><i class="bi bi-arrow-right stats-section-link-arrow" aria-hidden="true"></i></a>
-    </nav>
     <div class="row g-4">
         <!-- ARTILHEIROS -->
         <div class="col-lg-6" id="artilheiros">
@@ -174,7 +170,7 @@ require_once "includes/header.php";
 
         <!-- CARTÕES AMARELOS -->
         <div class="col-lg-6" id="cartoes">
-            <div class="section-header"><h2 class="section-title statistics-card-heading"><span class="statistics-inline-card yellow" aria-hidden="true"></span><span>Cartões Amarelos</span></h2></div>
+            <div class="section-header"><h2 class="section-title statistics-card-heading"><span class="statistics-inline-card yellow" aria-hidden="true"></span><span>Cartões amarelos</span></h2></div>
             <div class="card"><div class="card-body">
                 <?php if ($cart_amarelos): ?>
                     <?php foreach ($cart_amarelos as $idx => $c): ?>
@@ -199,7 +195,7 @@ require_once "includes/header.php";
 
         <!-- CARTÕES VERMELHOS -->
         <div class="col-lg-6">
-            <div class="section-header"><h2 class="section-title statistics-card-heading"><span class="statistics-inline-card red" aria-hidden="true"></span><span>Cartões Vermelhos</span></h2></div>
+            <div class="section-header"><h2 class="section-title statistics-card-heading"><span class="statistics-inline-card red" aria-hidden="true"></span><span>Cartões vermelhos</span></h2></div>
             <div class="card"><div class="card-body">
                 <?php if ($cart_vermelhos): ?>
                     <?php foreach ($cart_vermelhos as $idx => $c): ?>

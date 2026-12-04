@@ -138,6 +138,7 @@ $lista = $pdo
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Notícias | Admin</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
@@ -145,7 +146,7 @@ $lista = $pdo
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
         __DIR__ . "/../css/pro.css",
     ) ?>">
@@ -158,16 +159,16 @@ $lista = $pdo
     <div class="admin-content">
         <div class="admin-topbar">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-                <h5 class="mb-0 fw-700"><?= $acao !== "listar"
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+                <h1 class="h5 mb-0 fw-700"><?= $acao !== "listar"
                     ? ($noticia
                         ? "Editar Notícia"
-                        : "Nova Notícia")
-                    : "Notícias" ?></h5>
+                        : "Nova notícia")
+                    : "Notícias" ?></h1>
             </div>
             <div><?php if (
                 $acao !== "listar"
-            ): ?><a href="noticias.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="noticias.php?acao=nova" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Nova Notícia</a><?php endif; ?></div>
+            ): ?><a href="noticias.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="noticias.php?acao=nova" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Nova notícia</a><?php endif; ?></div>
         </div>
         <div class="admin-page-content">
             <?= flashMsg() ?>
@@ -192,10 +193,7 @@ $lista = $pdo
                         <div class="col-12"><label class="form-label">Subtítulo</label><input type="text" class="form-control" name="subtitulo" value="<?= h(
                             $noticia["subtitulo"] ?? "",
                         ) ?>" maxlength="300" placeholder="Subtítulo opcional"></div>
-                        <div class="col-md-6"><label class="form-label">Slug</label><input type="text" class="form-control" id="slug" name="slug" readonly value="<?= h(
-                            $noticia["slug"] ?? "",
-                        ) ?>" style="background:#f8f9fa;font-size:.82rem;" placeholder="Gerado automaticamente"></div>
-                        <div class="col-md-3"><label class="form-label">Categoria</label>
+                        <div class="col-md-6"><label class="form-label">Categoria</label>
                             <select class="form-select" name="categoria">
                                 <?php
                                 $cats = [
@@ -216,7 +214,7 @@ $v
                                 ?>
                             </select>
                         </div>
-                        <div class="col-md-3 d-flex flex-column justify-content-end gap-2">
+                        <div class="col-md-6 d-flex flex-column justify-content-end gap-2">
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="publicada" id="publicada" <?= $noticia[
                                 "publicada"
                             ] ?? 1
@@ -266,7 +264,7 @@ $v
                                 truncar($n["titulo"], 55),
                             ) ?></div><?php if (
     $n["destaque"]
-): ?><span class="badge bg-warning text-dark" style="font-size:.68rem;">★ Destaque</span><?php endif; ?></td>
+): ?><span class="badge bg-warning text-dark" style="font-size:.68rem;"><i class="bi bi-star-fill" aria-hidden="true"></i> Destaque</span><?php endif; ?></td>
                             <td class="py-2 d-none d-md-table-cell"><?= labelCategoria(
                                 $n["categoria"],
                             ) ?></td>

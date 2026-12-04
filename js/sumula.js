@@ -24,7 +24,7 @@
             const start = Number(clock.dataset.clockStart);
             const end = Number(clock.dataset.clockEnd) || Math.floor(Date.now() / 1000);
             const minute = Math.max(0, Math.floor((end - start) / 60));
-            clock.textContent = `${String(minute).padStart(2, '0')}′`;
+            clock.textContent = clock.dataset.clockIntervalo === '1' ? 'Intervalo' : `${String(minute).padStart(2, '0')}′`;
             if (form) form.dataset.currentMinute = String(Math.min(150, minute));
         });
     };
@@ -96,7 +96,8 @@
             if (identified > score) {
                 warnings.push(`${team.querySelector('h3').textContent}: os gols identificados ultrapassam o placar.`);
             }
-            const possibleAssists = Math.max(0, score - ownGoals.get(opponentId));
+            // pênalti, falta e gol contra do adversário não recebem assistência
+            const possibleAssists = Math.max(0, score - ownGoals.get(opponentId) - countFor(team, 'penalti') - countFor(team, 'falta'));
             if (assists.get(id) > possibleAssists) {
                 const goalLabel = possibleAssists === 1 ? 'gol possível' : 'gols possíveis';
                 assistWarnings.push(`${team.querySelector('h3').textContent}: ${assists.get(id)} assistências para ${possibleAssists} ${goalLabel}.`);
@@ -217,7 +218,7 @@
     document.querySelectorAll('[data-match-clock]').forEach(clock => {
         const start = Number(clock.dataset.clockStart);
         const end = Number(clock.dataset.clockEnd);
-        clock.textContent = `${String(Math.max(0, Math.floor(((end || Math.floor(Date.now() / 1000)) - start) / 60))).padStart(2, '0')}′`;
+        clock.textContent = clock.dataset.clockIntervalo === '1' ? 'Intervalo' : `${String(Math.max(0, Math.floor(((end || Math.floor(Date.now() / 1000)) - start) / 60))).padStart(2, '0')}′`;
     });
     updateMatchClock();
     window.setInterval(updateMatchClock, 1000);

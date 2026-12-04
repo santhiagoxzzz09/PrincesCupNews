@@ -23,6 +23,7 @@ if (!$j) {
 }
 $nomeExibido = $j["apelido"] ?: $j["nome"];
 $pageTitulo = $nomeExibido;
+$pageDescricao = "Ficha, gols, assistências e cartões de " . $nomeExibido . " na Princes Cup.";
 $pageClasse = "player-page";
 
 // Posição no ranking de artilharia e de assistências (só se tiver pelo menos 1)
@@ -91,7 +92,7 @@ require "includes/header.php";
 <section class="pl-body">
     <div class="container">
         <div class="pl-stats">
-            <div class="pl-stat is-main"><i class="bi bi-dribbble" aria-hidden="true"></i><strong><?= (int) $j['gols'] ?></strong><span>Gols</span><?php if ($rankGols): ?><em><?= $rankGols ?>º na artilharia</em><?php endif; ?></div>
+            <div class="pl-stat is-main"><i class="bi pc-ico-bola" aria-hidden="true"></i><strong><?= (int) $j['gols'] ?></strong><span>Gols</span><?php if ($rankGols): ?><em><?= $rankGols ?>º na artilharia</em><?php endif; ?></div>
             <div class="pl-stat"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><strong><?= (int) $j['assistencias'] ?></strong><span>Assistências</span><?php if ($rankAssist): ?><em><?= $rankAssist ?>º em passes</em><?php endif; ?></div>
             <div class="pl-stat"><i class="bi bi-lightning-charge" aria-hidden="true"></i><strong><?= $participacoes ?></strong><span>Participações em gol</span></div>
             <div class="pl-stat pl-cards"><span class="pl-card-pair"><b class="y"><?= (int) $j['amarelos'] ?></b><b class="r"><?= (int) $j['vermelhos'] ?></b></span><span>Cartões amarelo · vermelho</span></div>
@@ -113,7 +114,7 @@ require "includes/header.php";
                             <span><b><?= h($g['sf'] ?: $g['fora']) ?></b><?= escudoTime($g['ef'], $g['sf']) ?></span>
                         </span>
                         <span class="pl-g-events">
-                            <?php if (!empty($e['gols'])): ?><span class="ev-gol" title="Gols"><i class="bi bi-dribbble" aria-hidden="true"></i><?= $e['gols'] > 1 ? ' ' . $e['gols'] : '' ?></span><?php endif; ?>
+                            <?php if (!empty($e['gols'])): ?><span class="ev-gol" title="Gols"><i class="bi pc-ico-bola" aria-hidden="true"></i><?= $e['gols'] > 1 ? ' ' . $e['gols'] : '' ?></span><?php endif; ?>
                             <?php if (!empty($e['assist'])): ?><span class="ev-assist" title="Assistências"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><?= $e['assist'] > 1 ? ' ' . $e['assist'] : '' ?></span><?php endif; ?>
                             <?php if (!empty($e['contra'])): ?><span class="ev-contra" title="Gol contra">GC</span><?php endif; ?>
                             <?php if (!empty($e['amarelo'])): ?><span class="ev-card y" title="Cartão amarelo"></span><?php endif; ?>

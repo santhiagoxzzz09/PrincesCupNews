@@ -18,13 +18,20 @@ $stmt = $pdo->prepare(
 $stmt->execute([$slug]);
 $noticia = $stmt->fetch();
 if (!$noticia) {
-    header("Location: noticias.php");
+    require __DIR__ . "/404.php";
     exit();
 }
 
-$pdo->prepare(
-    "UPDATE noticias SET visualizacoes=visualizacoes+1 WHERE id=?",
-)->execute([$noticia["id"]]);
+// Conta uma leitura por visita: atualizar a página (F5) não infla o número.
+$lidas = $_SESSION["pcn_noticias_lidas"] ?? [];
+if (!in_array((int) $noticia["id"], $lidas, true)) {
+    $pdo->prepare(
+        "UPDATE noticias SET visualizacoes=visualizacoes+1 WHERE id=?",
+    )->execute([$noticia["id"]]);
+    $noticia["visualizacoes"]++;
+    $lidas[] = (int) $noticia["id"];
+    $_SESSION["pcn_noticias_lidas"] = array_slice($lidas, -200);
+}
 
 $rel = $pdo->prepare(
     "SELECT id,titulo,slug,imagem,categoria,publicado_em FROM noticias WHERE publicada=1 AND categoria=? AND id!=? ORDER BY publicado_em DESC LIMIT 3",
@@ -33,7 +40,27 @@ $rel->execute([$noticia["categoria"], $noticia["id"]]);
 $relacionadas = $rel->fetchAll();
 
 $pageTitulo = $noticia["titulo"];
+$pageTipo = "article";
+$pageDescricao = truncar((string) ($noticia["subtitulo"] ?: $noticia["conteudo"]), 155);
+if ($noticia["imagem"] && basename($noticia["imagem"]) === $noticia["imagem"] && is_file(__DIR__ . "/img/" . $noticia["imagem"])) {
+    $pageImagem = "img/" . rawurlencode($noticia["imagem"]);
+}
 require_once "includes/header.php";
+$dadosNoticia = [
+    "@context" => "https://schema.org",
+    "@type" => "NewsArticle",
+    "headline" => $noticia["titulo"],
+    "description" => $pageDescricao,
+    "datePublished" => date("c", strtotime((string) $noticia["publicado_em"])),
+    "dateModified" => date("c", strtotime((string) ($noticia["atualizado_em"] ?: $noticia["publicado_em"]))),
+    "author" => ["@type" => "Person", "name" => $noticia["autor"] ?? "Princes Cup News"],
+    "publisher" => ["@type" => "Organization", "name" => "Princes Cup News"],
+    "image" => [$pageImagemAbs],
+    "mainEntityOfPage" => $pageCanonica,
+];
+?>
+<script type="application/ld+json"<?= nonce() ?>><?= json_encode($dadosNoticia, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php
 ?>
 <div style="position:fixed;top:0;left:0;z-index:9999;height:3px;background:var(--vermelho);width:0%;transition:width .1s;" id="readingProgress"></div>
 <section class="page-hero">
@@ -104,7 +131,13 @@ require_once "includes/header.php";
                             <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode(
                                 $url,
                             ) ?>" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-facebook"></i> Facebook</a>
-                            <button class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('<?= $url ?>').then(()=>alert('Link copiado!'))"><i class="bi bi-link-45deg"></i> Copiar link</button>
+                            <a href="https://twitter.com/intent/tweet?text=<?= urlencode(
+                                $noticia["titulo"],
+                            ) ?>&amp;url=<?= urlencode(
+                                $url,
+                            ) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-share-x"><i class="bi bi-twitter-x" aria-hidden="true"></i> Twitter</a>
+                            <button type="button" class="btn btn-sm btn-share-instagram" data-compartilhar-instagram data-url="<?= h($url) ?>" data-titulo="<?= h($noticia["titulo"]) ?>"><i class="bi bi-instagram" aria-hidden="true"></i> <span>Instagram</span></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-copiar="<?= $url ?>"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Copiar link</span></button>
                         </div>
                     </div>
                 </div>

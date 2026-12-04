@@ -36,6 +36,15 @@
       return Number(a.dataset.posicao) - Number(z.dataset.posicao);
     });
     ordenados.forEach(c => grid.appendChild(c));
+    /* Em "Mais gols" o número grande do cartão mostra os gols; nas outras ordens, os pontos. */
+    cards.forEach(c => {
+      const caixa = c.querySelector('.tm-pts');
+      if (!caixa) return;
+      const porGols = ordem === 'gols';
+      const valor = Number(porGols ? caixa.dataset.gols : caixa.dataset.pontos);
+      caixa.querySelector('strong').textContent = valor;
+      caixa.querySelector('small').textContent = porGols ? (valor === 1 ? 'gol' : 'gols') : (valor === 1 ? 'pt' : 'pts');
+    });
   }));
 
   /* ---------- Seleção para comparar ---------- */

@@ -1,5 +1,6 @@
 <?php
 $pageTitulo = "Classificação";
+$pageDescricao = "Tabela de classificação da Princes Cup: pontos, vitórias, saldo de gols e aproveitamento de cada equipe.";
 require_once "includes/db.php";
 require_once "includes/functions.php";
 require_once "includes/auth.php";
@@ -157,13 +158,13 @@ require_once "includes/header.php";
     <div class="standings-table-pro d-none d-md-block">
         <div class="table-responsive">
             <table class="table mb-0">
-                <thead><tr>
-                    <th class="position-col" title="Posição">#</th><th title="Variação desde a rodada anterior">Δ</th><th>Classificação</th>
-                    <th class="text-center points-col" title="Pontos">PTS</th>
-                    <th class="text-center" title="Jogos">J</th><th class="text-center" title="Vitórias">V</th><th class="text-center" title="Empates">E</th><th class="text-center" title="Derrotas">D</th>
-                    <th class="text-center" title="Gols pró">GP</th><th class="text-center" title="Gols contra">GC</th>
-                    <th class="text-center" title="Saldo de gols">SG</th><th class="text-center" title="Cartões amarelos">CA</th><th class="text-center" title="Cartões vermelhos">CV</th>
-                    <th class="text-center" title="Aproveitamento">%</th><th class="text-center" title="Últimos 3 resultados">Recentes</th><th class="text-center" title="Próximo adversário">Próx.</th>
+                <th scope="col"ead><tr>
+                    <th scope="col" class="position-col" title="Posição">#</th><th scope="col" title="Variação desde a rodada anterior">Δ</th><th scope="col">Classificação</th>
+                    <th scope="col" class="text-center points-col" title="Pontos">PTS</th>
+                    <th scope="col" class="text-center" title="Jogos">J</th><th scope="col" class="text-center" title="Vitórias">V</th><th scope="col" class="text-center" title="Empates">E</th><th scope="col" class="text-center" title="Derrotas">D</th>
+                    <th scope="col" class="text-center" title="Gols pró">GP</th><th scope="col" class="text-center" title="Gols contra">GC</th>
+                    <th scope="col" class="text-center" title="Saldo de gols">SG</th><th scope="col" class="text-center" title="Cartões amarelos">CA</th><th scope="col" class="text-center" title="Cartões vermelhos">CV</th>
+                    <th scope="col" class="text-center" title="Aproveitamento">%</th><th scope="col" class="text-center" title="Últimos 3 resultados">Recentes</th><th scope="col" class="text-center" title="Próximo adversário">Próx.</th>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($classificacao as $pos => $c):

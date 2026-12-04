@@ -84,7 +84,6 @@ if ($acessoPortal) {
 require_once "includes/header.php";
 ?>
 
-<?php include "includes/inicio-personalizado.php"; ?>
 <section class="hero-banner home-hero">
     <div class="container">
         <div class="row align-items-center g-5">
@@ -142,7 +141,7 @@ require_once "includes/header.php";
  ) ?></div>
                         <a href="jogo.php?id=<?= (int) $destaqueJogo["id"] ?>">Ver detalhes da partida <i class="bi bi-arrow-right"></i></a>
                     <?php else: ?>
-                        <span class="eyebrow">TEMPORADA <?= h(
+                        <span class="eyebrow is-info">TEMPORADA <?= h(
                             APP_SEASON,
                         ) ?></span>
                         <h2>A próxima rodada está chegando.</h2>
@@ -160,6 +159,7 @@ require_once "includes/header.php";
         </div>
     </div>
 </section>
+<?php include "includes/inicio-personalizado.php"; ?>
 
 
 <?php if ($acessoPortal): ?>
@@ -228,7 +228,7 @@ require_once "includes/header.php";
                                         <img src="img/<?= h(
                                             $n["imagem"],
                                         ) ?>" alt="<?= h($n["titulo"]) ?>">
-                                    <?php else: ?><div class="news-image-fallback compact"><span>PC</span></div><?php endif; ?>
+                                    <?php else: ?><div class="news-image-fallback compact"><i class="bi bi-newspaper news-fallback-icone" aria-hidden="true"></i></div><?php endif; ?>
                                 </a>
                                 <div class="story-card-body">
                                     <div class="story-category"><?= labelCategoria(
@@ -403,7 +403,7 @@ require_once "includes/header.php";
                                 <a href="<?= h(url("noticia.php?slug=" . rawurlencode($noticiaPreview["slug"]))) ?>" class="story-card-image">
                                     <?php if ($noticiaPreview["imagem"] && file_exists("img/" . $noticiaPreview["imagem"])): ?>
                                         <img src="<?= h(url("img/" . $noticiaPreview["imagem"])) ?>" alt="<?= h($noticiaPreview["titulo"]) ?>">
-                                    <?php else: ?><div class="news-image-fallback compact"><span>PC</span></div><?php endif; ?>
+                                    <?php else: ?><div class="news-image-fallback compact"><i class="bi bi-newspaper news-fallback-icone" aria-hidden="true"></i></div><?php endif; ?>
                                 </a>
                                 <div class="story-card-body">
                                     <div class="story-category"><?= labelCategoria($noticiaPreview["categoria"]) ?></div>

@@ -21,7 +21,7 @@
                     <p class="text-muted small">Portal oficial do campeonato Princes Cup. Acompanhe notícias, resultados, classificação e estatísticas da competição.</p>
                 </div>
                 <div class="col-lg-2 col-md-6 col-6">
-                    <h6 class="footer-title">Navegação</h6>
+                    <h2 class="footer-title h6">Navegação</h2>
                     <ul class="footer-links">
                         <li><a href="<?= url("index.php") ?>">Início</a></li>
                         <li><a href="<?= url(
@@ -32,7 +32,7 @@
                     </ul>
                 </div>
                 <div class="col-lg-2 col-md-6 col-6">
-                    <h6 class="footer-title">Campeonato</h6>
+                    <h2 class="footer-title h6">Campeonato</h2>
                     <ul class="footer-links">
                         <li><a href="<?= url("jogos.php") ?>">Jogos e resultados</a></li>
                         <li><a href="<?= url(
@@ -44,7 +44,7 @@
                     </ul>
                 </div>
                 <div class="col-lg-4 col-md-6">
-                    <h6 class="footer-title">Sobre o Torneio</h6>
+                    <h2 class="footer-title h6">Sobre o torneio</h2>
                     <div class="footer-info">
                         <div class="info-item"><i class="bi bi-calendar-event"></i><span>Temporada <strong><?= h(
                             APP_SEASON,
@@ -66,7 +66,7 @@
                 <p class="mb-0 small text-muted">&copy; <?= date(
                     "Y",
                 ) ?> <strong>Princes Cup News</strong>. Todos os direitos reservados.</p>
-                <p class="mb-0 small text-muted">Projeto TCC — Técnico em Desenvolvimento de Sistemas</p>
+                <p class="mb-0 small text-muted">Projeto Integrador — Técnico em Informática · CEDUP Abílio Paulo</p>
                 <a href="<?= url(
                     "login.php?tipo=admin",
                 ) ?>" class="footer-link-sm"><i class="bi bi-shield-lock"></i> Admin</a>

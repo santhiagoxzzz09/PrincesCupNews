@@ -16,6 +16,7 @@ if (!$jogo) {
     require 'includes/footer.php'; exit;
 }
 $pageTitulo = $jogo['casa'] . ' × ' . $jogo['fora'];
+$pageDescricao = 'Placar, lances e resumo de ' . $jogo['casa'] . ' x ' . $jogo['fora'] . ', pela rodada ' . (int) $jogo['rodada'] . ' da Princes Cup.';
 $pageClasse = 'match-page';
 $statusNome = ['agendado'=>'Agendado','em_andamento'=>'Em andamento','finalizado'=>'Finalizado','adiado'=>'Adiado','cancelado'=>'Cancelado'][$jogo['status']];
 $temPlacar = in_array($jogo['status'], ['finalizado','em_andamento'], true);
@@ -35,7 +36,7 @@ require 'includes/header.php';
     <div class="container mt-shell">
         <div id="partida-painel" data-url="<?= h(url('partida-dados.php?id='.$id)) ?>"><?php require 'includes/partida-painel.php'; ?></div>
         <p id="partida-conexao" class="mt-live-note" role="status"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Esta página se atualiza sozinha a cada 5 segundos.</p>
-        <script src="<?= url('js/partida-atualizacoes.js') ?>" defer></script>
+        <script src="<?= url('js/partida-atualizacoes.js?v=' . filemtime(__DIR__ . '/js/partida-atualizacoes.js')) ?>" defer></script>
         <nav class="mt-links" aria-label="Mais opções">
             <a href="jogos.php"><i class="bi bi-calendar3" aria-hidden="true"></i> Calendário completo</a>
             <a href="classificacao.php"><i class="bi bi-list-ol" aria-hidden="true"></i> Classificação</a>

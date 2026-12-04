@@ -37,7 +37,7 @@ function getDB(): PDO
         } catch (PDOException $e) {
             error_log("Erro de conexão: " . $e->getMessage());
             die('<div style="font-family:sans-serif;padding:40px;text-align:center;">
-                    <h2 style="color:#dc3545;">Erro de Conexão</h2>
+                    <h2 style="color:#dc3545;">Erro de conexão</h2>
                     <p>Não foi possível conectar ao banco de dados.<br>
                     Verifique se o MySQL está ativo no XAMPP e se o banco <strong>princes_cup</strong> foi criado.</p>
                  </div>');

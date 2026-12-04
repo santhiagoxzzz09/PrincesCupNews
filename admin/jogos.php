@@ -10,7 +10,7 @@ $acao = $_GET["acao"] ?? "listar";
 $id = (int) ($_GET["editar"] ?? ($_GET["id"] ?? 0));
 $erro = "";
 $times = $pdo
-    ->query("SELECT id,nome,sigla FROM times WHERE ativo=1 ORDER BY nome")
+    ->query("SELECT id,nome,sigla,escudo,cor_primaria,cor_secundaria FROM times WHERE ativo=1 ORDER BY nome")
     ->fetchAll();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -102,6 +102,7 @@ $coresBadge = [
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Jogos | Admin</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
@@ -109,7 +110,7 @@ $coresBadge = [
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="<?= url(
         "css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"),
     ) ?>">
@@ -122,17 +123,17 @@ $coresBadge = [
     <div class="admin-content">
         <div class="admin-topbar">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-                <h5 class="mb-0 fw-700"><?= $acao === "editar"
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+                <h1 class="h5 mb-0 fw-700"><?= $acao === "editar"
                     ? "Editar Jogo"
                     : ($acao === "novo"
-                        ? "Novo Jogo"
-                        : "Jogos") ?></h5>
+                        ? "Novo jogo"
+                        : "Jogos") ?></h1>
             </div>
             <div class="d-flex gap-2">
                 <?php if (
                     $acao !== "listar"
-                ): ?><a href="jogos.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="jogos.php?acao=novo" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Novo Jogo</a><?php endif; ?>
+                ): ?><a href="jogos.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="jogos.php?acao=novo" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Novo jogo</a><?php endif; ?>
             </div>
         </div>
         <div class="admin-page-content">
@@ -141,83 +142,95 @@ $coresBadge = [
             <?php if ($erro): ?><div class="alert alert-danger"><?= h(
     $erro,
 ) ?></div><?php endif; ?>
-            <div class="card"><div class="card-body p-4">
-                <form method="post" action="jogos.php">
+            <?php
+            $gCasa = (int) ($jogo["time_casa_id"] ?? 0); $gFora = (int) ($jogo["time_fora_id"] ?? 0);
+            $tPorId = []; foreach ($times as $t) $tPorId[(int) $t["id"]] = $t;
+            $travado = $jogo && in_array($jogo["status"], ["em_andamento", "finalizado"], true);
+            $gData = !empty($jogo["data_hora"]) ? date("Y-m-d\TH:i", strtotime($jogo["data_hora"])) : "";
+            $ladoPrev = function (?array $t, string $lado) { $esc = $t ? urlEscudo($t["escudo"] ?? null) : ""; ?>
+                <div class="fx-lado" data-fx-lado="<?= $lado ?>">
+                    <span class="fx-match-escudo"><img src="<?= h($esc) ?>" alt=""<?= $esc ? "" : " hidden" ?>><b<?= $esc ? " hidden" : "" ?>><?= h($t["sigla"] ?? "?") ?></b></span>
+                    <strong><?= h($t["nome"] ?? ($lado === "casa" ? "Time da casa" : "Visitante")) ?></strong>
+                    <small><?= $lado === "casa" ? "Mandante" : "Visitante" ?></small>
+                </div>
+            <?php };
+            ?>
+            <div class="fx-wrap" data-fx-form="jogo">
+                <form method="post" action="jogos.php" class="fx-form" id="fxForm">
                     <?= inputCsrf() ?>
                     <input type="hidden" name="acao" value="salvar">
-                    <input type="hidden" name="edit_id" value="<?= $jogo[
-                        "id"
-                    ] ?? 0 ?>">
-                    <div class="row g-3">
-                        <div class="col-md-2"><label class="form-label">Rodada *</label><input type="number" class="form-control" name="rodada" min="1" max="50" value="<?= h(
-                            (string) ($jogo["rodada"] ?? 1),
-                        ) ?>" required></div>
-                        <div class="col-md-4"><label class="form-label">Time da Casa *</label>
-                            <select class="form-select" name="time_casa" required><option value="">Selecione...</option>
-                            <?php foreach (
-                                $times
-                                as $t
-                            ): ?><option value="<?= $t["id"] ?>" <?= ($jogo[
-    "time_casa_id"
-] ??
-    0) ==
-$t["id"]
-    ? "selected"
-    : "" ?>><?= h($t["nome"]) ?> (<?= h(
-     $t["sigla"],
- ) ?>)</option><?php endforeach; ?>
-                            </select></div>
-                        <div class="col-md-4"><label class="form-label">Time Visitante *</label>
-                            <select class="form-select" name="time_fora" required><option value="">Selecione...</option>
-                            <?php foreach (
-                                $times
-                                as $t
-                            ): ?><option value="<?= $t["id"] ?>" <?= ($jogo[
-    "time_fora_id"
-] ??
-    0) ==
-$t["id"]
-    ? "selected"
-    : "" ?>><?= h($t["nome"]) ?> (<?= h(
-     $t["sigla"],
- ) ?>)</option><?php endforeach; ?>
-                            </select></div>
-                        <?php if ($jogo && in_array($jogo["status"], ["em_andamento", "finalizado"], true)): ?>
-                        <div class="col-md-2"><label class="form-label">Status da partida</label><div class="form-control-plaintext"><?= h($statusNomes[$jogo["status"]]) ?></div><input type="hidden" name="status" value="<?= h($jogo["status"]) ?>"></div>
-                        <?php else: ?>
-                        <div class="col-md-2"><label class="form-label">Status do agendamento</label>
-                            <select class="form-select" name="status">
-                            <?php foreach (
-                                $statusOpts
-                                as $v => $l
-                            ): ?><option value="<?= $v ?>" <?= ($jogo[
-    "status"
-] ??
-    "agendado") ===
-$v
-    ? "selected"
-    : "" ?>><?= $l ?></option><?php endforeach; ?>
-                            </select></div>
-                        <?php endif; ?>
-                        <div class="col-md-4"><label class="form-label">Data e Hora *</label><input type="datetime-local" class="form-control" name="data_hora" required value="<?= $jogo
-                            ? date("Y-m-d\TH:i", strtotime($jogo["data_hora"]))
-                            : "" ?>"></div>
-                        <div class="col-md-4"><label class="form-label">Local/Estádio</label><input type="text" class="form-control" name="local" maxlength="150" value="<?= h(
-                            $jogo["local"] ?? "",
-                        ) ?>" placeholder="Nome do estádio"></div>
-                        <div class="col-12"><p class="plain-help mb-0">Os resultados são registrados separadamente na tela de gols e assistências.</p></div>
-                        <div class="col-12"><label class="form-label">Observações</label><textarea class="form-control" name="observacoes" rows="2" placeholder="Observações adicionais"><?= h(
-                            $jogo["observacoes"] ?? "",
-                        ) ?></textarea></div>
-                        <div class="col-12 pt-2">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> <?= $jogo
-                                ? "Atualizar Jogo"
-                                : "Cadastrar Jogo" ?></button>
-                            <a href="jogos.php" class="btn btn-outline-secondary ms-2">Cancelar</a>
+                    <input type="hidden" name="edit_id" value="<?= $jogo["id"] ?? 0 ?>">
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-people-fill" aria-hidden="true"></i></span><div><h2>Confronto</h2><p>Escolha quem joga em casa e quem é o visitante.</p></div></header>
+                        <div class="fx-versus">
+                            <div><label class="form-label" for="fxCasa">Time da casa <span class="fx-req">*</span></label>
+                                <select class="form-select" id="fxCasa" name="time_casa" required data-fx-time="casa"<?= $travado ? " disabled" : "" ?>><option value="">Selecione…</option>
+                                <?php foreach ($times as $t): ?><option value="<?= $t["id"] ?>"<?= atributosTimeOpcao($t) ?> <?= $gCasa === (int) $t["id"] ? "selected" : "" ?>><?= h($t["nome"]) ?> (<?= h($t["sigla"]) ?>)</option><?php endforeach; ?>
+                                </select></div>
+                            <span class="fx-x" aria-hidden="true">×</span>
+                            <div><label class="form-label" for="fxFora">Visitante <span class="fx-req">*</span></label>
+                                <select class="form-select" id="fxFora" name="time_fora" required data-fx-time="fora"<?= $travado ? " disabled" : "" ?>><option value="">Selecione…</option>
+                                <?php foreach ($times as $t): ?><option value="<?= $t["id"] ?>"<?= atributosTimeOpcao($t) ?> <?= $gFora === (int) $t["id"] ? "selected" : "" ?>><?= h($t["nome"]) ?> (<?= h($t["sigla"]) ?>)</option><?php endforeach; ?>
+                                </select></div>
                         </div>
+                        <?php if ($travado): ?>
+                        <input type="hidden" name="time_casa" value="<?= $gCasa ?>"><input type="hidden" name="time_fora" value="<?= $gFora ?>">
+                        <p class="fx-hint mt-2 mb-0"><i class="bi bi-lock" aria-hidden="true"></i> Os times não podem ser trocados depois que a partida começou.</p>
+                        <?php endif; ?>
+                    </section>
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-calendar-event-fill" aria-hidden="true"></i></span><div><h2>Quando e onde</h2><p>A rodada define a ordem dos jogos na página Jogos e resultados.</p></div></header>
+                        <div class="row g-3">
+                            <div class="col-md-3"><label class="form-label" for="fxRodada">Rodada <span class="fx-req">*</span></label><input type="number" class="form-control" id="fxRodada" name="rodada" min="1" max="50" value="<?= h((string) ($jogo["rodada"] ?? 1)) ?>" required data-fx-campo="rodada"></div>
+                            <div class="col-md-5"><label class="form-label" for="fxData">Data e hora <span class="fx-req">*</span></label><input type="datetime-local" class="form-control" id="fxData" name="data_hora" required value="<?= $gData ?>" data-fx-campo="data_hora"></div>
+                            <div class="col-md-4"><label class="form-label" for="fxLocal">Local</label><input type="text" class="form-control" id="fxLocal" name="local" maxlength="150" value="<?= h($jogo["local"] ?? "") ?>" placeholder="Ex.: Arena Princes" data-fx-campo="local"></div>
+                        </div>
+                    </section>
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-flag-fill" aria-hidden="true"></i></span><div><h2>Situação</h2><p><?= $travado ? "A partida já começou: a situação muda pela súmula." : "Use Adiado ou Cancelado se o jogo não acontecer na data marcada." ?></p></div></header>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <?php if ($travado): ?>
+                                <span class="form-label d-block">Situação</span><span class="fx-status fx-status-<?= h($jogo["status"]) ?>"><?= h($statusNomes[$jogo["status"]]) ?></span><input type="hidden" name="status" value="<?= h($jogo["status"]) ?>">
+                                <?php else: ?>
+                                <div class="fx-segment" role="radiogroup" aria-label="Situação">
+                                    <?php foreach ($statusOpts as $v => $l): ?><label><input type="radio" name="status" value="<?= $v ?>" data-fx-campo="status" <?= ($jogo["status"] ?? "agendado") === $v ? "checked" : "" ?>><span><?= $l ?></span></label><?php endforeach; ?>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="col-12"><label class="form-label" for="fxObs">Observações</label><textarea class="form-control" id="fxObs" name="observacoes" rows="3" placeholder="Ex.: jogo transferido por causa da chuva"><?= h($jogo["observacoes"] ?? "") ?></textarea></div>
+                        </div>
+                    </section>
+
+                    <div class="fx-actions">
+                        <a href="jogos.php" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> <?= !empty($jogo["id"]) ? "Salvar alterações" : "Cadastrar jogo" ?></button>
                     </div>
                 </form>
-            </div></div>
+
+                <aside class="fx-preview" aria-label="Prévia do jogo">
+                    <span class="fx-preview-label"><i class="bi bi-eye" aria-hidden="true"></i> Prévia</span>
+                    <div class="fx-match">
+                        <div class="fx-match-topo">
+                        <span class="fx-match-rodada"><span data-fx-prev="rodada" data-fx-prefixo="Rodada " data-fx-vazio="Rodada ?">Rodada <?= h((string) ($jogo["rodada"] ?? 1)) ?></span></span>
+                        <div class="fx-match-times">
+                            <?php $ladoPrev($tPorId[$gCasa] ?? null, "casa"); ?>
+                            <span class="fx-match-x">×</span>
+                            <?php $ladoPrev($tPorId[$gFora] ?? null, "fora"); ?>
+                        </div>
+                        </div>
+                        <p class="fx-match-alerta" data-fx-mesmo-time hidden><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Escolha dois times diferentes.</p>
+                        <ul class="fx-team-info">
+                            <li><i class="bi bi-calendar3" aria-hidden="true"></i> <span data-fx-prev="data_hora" data-fx-tipo="data" data-fx-vazio="Data a definir">Data a definir</span></li>
+                            <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <span data-fx-prev="local" data-fx-vazio="Local a definir"><?= h(($jogo["local"] ?? "") ?: "Local a definir") ?></span></li>
+                        </ul>
+                    </div>
+                    <p class="fx-preview-nota">É assim que o jogo aparece em Jogos e resultados.</p>
+                </aside>
+            </div>
             <?php else: ?>
             <nav class="admin-table-filters mb-4" aria-label="Filtrar jogos por rodada">
                 <div class="admin-table-filters-heading">
@@ -283,9 +296,9 @@ $r
                             <td class="text-center py-2">
                                 <div class="admin-game-actions">
                                     <?php if (in_array($j['status'],['agendado','em_andamento'],true)): ?>
-                                    <a class="admin-game-score-action" href="sumula.php?jogo=<?= (int)$j['id'] ?>" aria-label="<?= $j['status'] === 'agendado' ? 'Iniciar partida' : 'Encerrar partida' ?>">
-                                        <i class="bi <?= $j['status'] === 'agendado' ? 'bi-play-circle' : 'bi-stop-circle' ?>" aria-hidden="true"></i>
-                                        <span><?= $j['status'] === 'agendado' ? 'Iniciar partida' : 'Encerrar partida' ?></span>
+                                    <a class="admin-game-score-action" href="sumula.php?jogo=<?= (int)$j['id'] ?>" aria-label="<?= $j['status'] === 'agendado' ? 'Iniciar partida' : 'Registrar gols' ?>">
+                                        <i class="bi <?= $j['status'] === 'agendado' ? 'bi-play-circle' : 'pc-ico-bola' ?>" aria-hidden="true"></i>
+                                        <span><?= $j['status'] === 'agendado' ? 'Iniciar partida' : 'Registrar gols' ?></span>
                                     </a>
                                     <?php else: ?><span class="admin-game-score-placeholder" aria-hidden="true"></span><?php endif; ?>
                                     <a href="jogos.php?editar=<?= $j[
@@ -300,7 +313,7 @@ $r
                         <?php endforeach;
                         else:
                              ?>
-                        <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-calendar-x" style="font-size:2rem;"></i><p class="mt-2 mb-3">Nenhum jogo cadastrado.</p><a href="jogos.php?acao=novo" class="btn btn-primary btn-sm">Cadastrar Jogo</a></td></tr>
+                        <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-calendar-x" style="font-size:2rem;"></i><p class="mt-2 mb-3">Nenhum jogo cadastrado.</p><a href="jogos.php?acao=novo" class="btn btn-primary btn-sm">Cadastrar jogo</a></td></tr>
                         <?php
                         endif; ?>
                     </tbody>
@@ -312,5 +325,6 @@ $r
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
 <script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
+<script src="../js/admin-formularios.js?v=<?= filemtime(__DIR__ . "/../js/admin-formularios.js") ?>"></script>
 </body>
 </html>

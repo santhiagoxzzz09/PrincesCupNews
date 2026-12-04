@@ -16,6 +16,59 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     refresh();
   });
+  /* Botões e links só com ícone ganham nome para leitores de tela e dica ao passar o mouse. */
+  const nomesIcones = {
+    "bi-pencil": "Editar", "bi-pencil-square": "Editar", "bi-trash": "Excluir", "bi-trash3": "Excluir",
+    "bi-eye": "Ver no portal", "bi-list": "Abrir menu", "bi-x-lg": "Fechar", "bi-plus-lg": "Adicionar",
+    "bi-arrow-left": "Voltar", "bi-search": "Buscar", "bi-check-lg": "Confirmar",
+  };
+  document.querySelectorAll("button, a[href]").forEach((el) => {
+    if (el.getAttribute("aria-label") || el.title || el.textContent.trim()) return;
+    const icone = el.querySelector("i.bi");
+    if (!icone) return;
+    const classe = [...icone.classList].find((c) => nomesIcones[c]);
+    if (!classe) return;
+    el.setAttribute("aria-label", nomesIcones[classe]);
+    el.title = nomesIcones[classe];
+    icone.setAttribute("aria-hidden", "true");
+  });
+  /* Copiar link: confirma no próprio botão, sem janela de alerta. */
+  document.querySelectorAll("[data-copiar]").forEach((botao) => {
+    botao.addEventListener("click", async () => {
+      const rotulo = botao.querySelector("span") || botao;
+      const original = rotulo.textContent;
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar);
+        rotulo.textContent = "Link copiado";
+      } catch (erro) {
+        rotulo.textContent = "Copie pela barra de endereço";
+      }
+      botao.setAttribute("aria-live", "polite");
+      setTimeout(() => { rotulo.textContent = original; }, 2500);
+    });
+  });
+  /* Instagram não tem link de compartilhamento pela web.
+     No celular abre a janela de compartilhar do aparelho (onde aparece o Instagram);
+     no computador copia o link e abre o Instagram para colar nos Stories ou no Direct. */
+  document.querySelectorAll("[data-compartilhar-instagram]").forEach((botao) => {
+    botao.addEventListener("click", async () => {
+      const rotulo = botao.querySelector("span") || botao;
+      const original = rotulo.textContent;
+      const dados = { title: botao.dataset.titulo, text: botao.dataset.titulo, url: botao.dataset.url };
+      const celular = window.matchMedia("(pointer: coarse)").matches;
+      if (celular && navigator.share) {
+        try { await navigator.share(dados); return; } catch (erro) { if (erro && erro.name === "AbortError") return; }
+      }
+      try {
+        await navigator.clipboard.writeText(botao.dataset.url);
+        rotulo.textContent = "Link copiado: cole no Instagram";
+      } catch (erro) {
+        rotulo.textContent = "Copie o link pela barra de endereço";
+      }
+      window.open("https://www.instagram.com/", "_blank", "noopener");
+      setTimeout(() => { rotulo.textContent = original; }, 3500);
+    });
+  });
   const csrfSource = document.querySelector("[data-csrf]");
   if (csrfSource)
     document
@@ -225,46 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cancelConfirmation.focus();
   });
 
-  /* AUTO-SLUG */
-  const tituloInput = document.getElementById("titulo");
-  const slugInput = document.getElementById("slug");
-  if (tituloInput && slugInput && !slugInput.dataset.manual) {
-    tituloInput.addEventListener("input", () => {
-      slugInput.value = gerarSlug(tituloInput.value);
-    });
-    slugInput.addEventListener("input", () => {
-      slugInput.dataset.manual = "1";
-    });
-  }
 
-  function gerarSlug(str) {
-    const mapa = {
-      á: "a",
-      à: "a",
-      â: "a",
-      ã: "a",
-      é: "e",
-      è: "e",
-      ê: "e",
-      í: "i",
-      î: "i",
-      ó: "o",
-      ò: "o",
-      ô: "o",
-      õ: "o",
-      ú: "u",
-      ù: "u",
-      û: "u",
-      ç: "c",
-      ñ: "n",
-    };
-    return str
-      .toLowerCase()
-      .replace(/[áàâãéèêíîóòôõúùûçñ]/g, (c) => mapa[c] || c)
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/[\s-]+/g, "-")
-      .replace(/^-|-$/g, "");
-  }
 
   /* READING PROGRESS */
   const progressBar = document.getElementById("readingProgress");
@@ -321,3 +335,4 @@ document.addEventListener('keydown', (event) => {
     menu.querySelector('summary').focus();
   });
 });
+

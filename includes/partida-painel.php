@@ -7,6 +7,8 @@
 $casaId = (int) $jogo['time_casa_id'];
 $foraId = (int) $jogo['time_fora_id'];
 $aoVivo = $jogo['status'] === 'em_andamento';
+$relogio = relogioPartida($jogo);
+$noIntervalo = ($relogio['fase'] ?? '') === 'intervalo';
 
 // Monta a linha do tempo: cada gol vira um lance; a assistência do mesmo time/minuto é ligada ao gol.
 $lances = [];
@@ -22,7 +24,7 @@ foreach ($grupos['gols'] as $g) {
         $timeGol = $contra ? ((int) $g['time_id'] === $casaId ? $foraId : $casaId) : (int) $g['time_id'];
         $lado = $timeGol === $casaId ? 'casa' : 'fora';
         $assist = null;
-        if (!$contra) {
+        if ($g['tipo'] === 'normal') { // pênalti, falta e gol contra não têm assistência
             foreach ($assistLivres as &$a) {
                 if (!$a['usada'] && (int) $a['time_id'] === $timeGol && $a['minuto'] === $g['minuto']) { $a['usada'] = true; $assist = $a; break; }
             }
@@ -45,7 +47,20 @@ foreach ($grupos['cartoes'] as $c) {
     $resumo[$lado][$c['tipo'] === 'amarelo' ? 'amarelos' : 'vermelhos']++;
     $lances[] = ['tipo' => 'cartao', 'subtipo' => $c['tipo'], 'minuto' => $c['minuto'], 'lado' => $lado, 'nome' => $c['apelido'] ?: $c['nome'], 'jogador_id' => $c['jogador_id']];
 }
-usort($lances, fn($a, $b) => ($a['minuto'] ?? 999) <=> ($b['minuto'] ?? 999));
+// Marco do intervalo: entra depois dos lances do 1º tempo
+if (($relogio['minuto_intervalo'] ?? null) !== null) $lances[] = ['tipo' => 'intervalo', 'minuto' => $relogio['minuto_intervalo'], 'ordem' => 0.5, 'lado' => 'meio'];
+usort($lances, fn($a, $b) => (($a['minuto'] ?? 999) + ($a['ordem'] ?? 0)) <=> (($b['minuto'] ?? 999) + ($b['ordem'] ?? 0)));
+// Placar parcial depois de cada gol, na ordem em que aconteceram
+$parcial = ['casa' => 0, 'fora' => 0];
+foreach ($lances as &$lance) {
+    if ($lance['tipo'] === 'gol') {
+        $parcial[$lance['lado']]++;
+        $lance['placar'] = $parcial;
+    } elseif ($lance['tipo'] === 'intervalo') {
+        $lance['placar'] = $parcial;
+    }
+}
+unset($lance);
 // "Cadu 12′ 40′" ou "Cadu ×4" quando não há minuto registrado
 foreach ($autoresPorLado as $lado => $autores) {
     $texto = [];
@@ -67,20 +82,19 @@ elseif ($faltam > 0) $quando = 'Amanhã, às ' . date('H:i', $inicio);
 else $quando = 'Aguardando o início';
 $diasSemana = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 ?>
+<h1 class="visually-hidden"><?= h($jogo['casa']) ?> x <?= h($jogo['fora']) ?> — Rodada <?= (int) $jogo['rodada'] ?></h1>
 <section class="mt-board is-<?= h($jogo['status']) ?>" aria-label="Placar da partida">
     <div class="mt-board-top">
-        <span class="mt-status"><i aria-hidden="true"></i><?= h($aoVivo ? 'Ao vivo' : $statusNome) ?></span>
+        <span class="mt-status<?= $noIntervalo ? ' is-intervalo' : '' ?>"><i aria-hidden="true"></i><?= h($noIntervalo ? 'Intervalo' : ($aoVivo ? 'Ao vivo' . (($relogio['fase'] ?? '') === '2t' ? ' · 2º tempo' : '') : $statusNome)) ?></span>
         <span>Rodada <?= (int) $jogo['rodada'] ?></span>
-        <?php if (!empty($jogo['inicio_em'])): $clockStart = strtotime($jogo['inicio_em']); $clockEnd = !empty($jogo['fim_em']) ? strtotime($jogo['fim_em']) : null; ?>
-            <span class="mt-clock match-detail-clock" data-match-clock data-clock-start="<?= $clockStart ?>" data-clock-end="<?= $clockEnd ?: '' ?>" aria-label="Minuto da partida"><?= sprintf('%02d′', (int) floor(max(0, ($clockEnd ?? time()) - $clockStart) / 60)) ?></span>
-        <?php endif; ?>
+        <?= relogioPartidaHtml($relogio, 'mt-clock match-detail-clock', ' aria-label="Minuto da partida"') ?>
     </div>
     <div class="mt-board-main">
         <?php foreach (['casa', 'placar', 'fora'] as $slot): if ($slot === 'placar'): ?>
             <div class="mt-score">
                 <?php if ($temPlacar): ?>
                     <strong><span><?= (int) $jogo['gols_casa'] ?></span><i>×</i><span><?= (int) $jogo['gols_fora'] ?></span></strong>
-                    <small><?= $aoVivo ? 'Placar ao vivo' : 'Placar final' ?></small>
+                    <small><?= $noIntervalo ? 'Placar do 1º tempo' : ($aoVivo ? 'Placar ao vivo' : 'Placar final') ?></small>
                 <?php else: ?>
                     <strong class="mt-vs">VS</strong>
                     <small><?= h($jogo['status'] === 'agendado' ? $quando : $statusNome) ?></small>
@@ -92,7 +106,7 @@ $diasSemana = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quin
                 <strong><?= h($jogo[$slot]) ?></strong>
                 <small><?= $slot === 'casa' ? 'Mandante' : 'Visitante' ?></small>
                 <?php if ($autoresPorLado[$slot]): ?>
-                    <span class="mt-scorers"><i class="bi bi-dribbble" aria-hidden="true"></i> <?= h(implode(', ', $autoresPorLado[$slot])) ?></span>
+                    <span class="mt-scorers"><i class="bi pc-ico-bola" aria-hidden="true"></i> <?= h(implode(', ', $autoresPorLado[$slot])) ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; endforeach; ?>
@@ -117,22 +131,25 @@ $diasSemana = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quin
 <?php else: ?>
     <div class="mt-grid">
         <section class="mt-card" aria-labelledby="mt-lances-titulo">
-            <header class="mt-card-head"><h2 id="mt-lances-titulo">Lance a lance</h2><span><?= count($lances) ?> registro<?= count($lances) === 1 ? '' : 's' ?></span></header>
+            <header class="mt-card-head"><h2 id="mt-lances-titulo">Lance a lance</h2><?php $nLances = count(array_filter($lances, fn($l) => $l['tipo'] !== 'intervalo')); ?><span><?= $nLances ?> registro<?= $nLances === 1 ? '' : 's' ?></span></header>
             <?php if (!$lances): ?>
                 <p class="mt-empty"><i class="bi bi-stopwatch" aria-hidden="true"></i> Nenhum lance registrado ainda.</p>
             <?php else: ?>
                 <div class="mt-legend" aria-hidden="true"><span><?= h($jogo['sigla_casa'] ?: $jogo['casa']) ?></span><span><?= h($jogo['sigla_fora'] ?: $jogo['fora']) ?></span></div>
                 <ol class="mt-timeline">
-                    <?php foreach ($lances as $l): ?>
+                    <?php foreach ($lances as $l): if ($l['tipo'] === 'intervalo'): ?>
+                        <li class="mt-marco"><span><i class="bi bi-cup-hot" aria-hidden="true"></i> Intervalo<b><?= $l['placar']['casa'] ?> × <?= $l['placar']['fora'] ?></b></span><span class="mt-minute"><?= (int) $l['minuto'] ?>′</span></li>
+                    <?php continue; endif; ?>
                         <li class="is-<?= $l['lado'] ?> mt-<?= $l['tipo'] ?>">
                             <div class="mt-event">
-                                <span class="mt-icon <?= $l['tipo'] === 'cartao' ? 'card-' . h($l['subtipo']) : '' ?>" aria-hidden="true"><?php if ($l['tipo'] === 'gol'): ?><i class="bi bi-dribbble"></i><?php elseif ($l['tipo'] === 'assist'): ?><i class="bi bi-arrow-return-right"></i><?php else: ?><b></b><?php endif; ?></span>
+                                <span class="mt-icon <?= $l['tipo'] === 'cartao' ? 'card-' . h($l['subtipo']) : '' ?>" aria-hidden="true"><?php if ($l['tipo'] === 'gol'): ?><i class="bi pc-ico-bola"></i><?php elseif ($l['tipo'] === 'assist'): ?><i class="bi bi-arrow-return-right"></i><?php else: ?><b></b><?php endif; ?></span>
                                 <div>
+                                    <?php if ($l['tipo'] === 'gol'): ?><span class="mt-gol-tag"><?= $l['subtipo'] === 'contra' ? 'Gol contra' : 'Gol' ?><b aria-label="Placar: <?= $l['placar']['casa'] ?> a <?= $l['placar']['fora'] ?>"><span class="<?= $l['lado'] === 'casa' ? 'is-fez' : '' ?>"><?= $l['placar']['casa'] ?></span>–<span class="<?= $l['lado'] === 'fora' ? 'is-fez' : '' ?>"><?= $l['placar']['fora'] ?></span></b></span><?php endif; ?>
                                     <a href="<?= url('jogador.php?id=' . (int) $l['jogador_id']) ?>"><?= h($l['nome']) ?></a>
                                     <small>
                                         <?php if ($l['tipo'] === 'gol'): ?>
-                                            <?= ['normal' => 'Gol', 'penalti' => 'Gol de pênalti', 'falta' => 'Gol de falta', 'contra' => 'Gol contra'][$l['subtipo']] ?>
-                                            <?php if ($l['assist']): ?> · passe de <?= h($l['assist']['apelido'] ?: $l['assist']['nome']) ?><?php endif; ?>
+                                            <?php $detalhes = array_filter([['penalti' => 'De pênalti', 'falta' => 'De falta'][$l['subtipo']] ?? null, $l['assist'] ? 'Passe de ' . ($l['assist']['apelido'] ?: $l['assist']['nome']) : null]); ?>
+                                            <?= h(implode(' · ', $detalhes)) ?>
                                         <?php elseif ($l['tipo'] === 'assist'): ?>Assistência
                                         <?php else: ?><?= ['amarelo' => 'Cartão amarelo', 'vermelho' => 'Cartão vermelho', 'amarelo_vermelho' => 'Segundo amarelo'][$l['subtipo']] ?><?php endif; ?>
                                     </small>

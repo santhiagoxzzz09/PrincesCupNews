@@ -37,14 +37,15 @@ $ultJogos = $pdo
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Admin | Princes Cup News</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Painel admin | Princes Cup News</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
     ) ?>">
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
         __DIR__ . "/../css/pro.css",
     ) ?>">
@@ -57,11 +58,11 @@ $ultJogos = $pdo
     <div class="admin-content">
         <div class="admin-topbar">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-                <h5 class="mb-0 fw-700">Painel Admin</h5>
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+                <h1 class="h5 mb-0 fw-700">Painel admin</h1>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <a href="../index.php" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-globe"></i> Ver Portal</a>
+                <a href="../index.php" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-globe"></i> Ver portal</a>
                 <div class="d-flex align-items-center gap-2">
                     <div class="admin-avatar"><?= strtoupper(
                         substr($_SESSION["admin_nome"] ?? "A", 0, 1),
@@ -105,12 +106,12 @@ $ultJogos = $pdo
             <!-- AÇÕES RÁPIDAS -->
             <div class="row g-3 mb-4">
                 <div class="col-12"><div class="card admin-dashboard-actions"><div class="admin-actions-heading"><div><span>Ações</span><h6 class="mb-0">Atalhos de gestão</h6></div></div><div class="admin-quick-actions">
-                    <a href="noticias.php?acao=nova" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nova Notícia</a>
-                    <a href="jogos.php?acao=novo" class="btn btn-success btn-sm"><i class="bi bi-plus-circle"></i> Novo Jogo</a>
-                    <a href="times.php?acao=novo" class="btn btn-warning btn-sm"><i class="bi bi-plus-circle"></i> Novo Time</a>
-                    <a href="jogadores.php?acao=novo" class="btn btn-info btn-sm"><i class="bi bi-plus-circle"></i> Novo Jogador</a>
-                    <a href="classificacao.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat"></i> Gerenciar Classificação</a>
-                    <a href="estatisticas.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart"></i> Estatísticas</a>
+                    <a href="noticias.php?acao=nova" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nova notícia</a>
+                    <a href="jogos.php?acao=novo" class="btn btn-success btn-sm"><i class="bi bi-plus-circle"></i> Novo jogo</a>
+                    <a href="times.php?acao=novo" class="btn btn-warning btn-sm"><i class="bi bi-plus-circle"></i> Novo time</a>
+                    <a href="jogadores.php?acao=novo" class="btn btn-info btn-sm"><i class="bi bi-plus-circle"></i> Novo jogador</a>
+                    <a href="classificacao.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat"></i> Gerenciar classificação</a>
+                    <a href="estatisticas.php" class="btn btn-outline-secondary btn-sm"><i class="bi pc-ico-cartao"></i> Cartões</a>
                 </div></div></div>
             </div>
 
@@ -118,7 +119,7 @@ $ultJogos = $pdo
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="card">
-                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-newspaper"></i></div>Últimas Notícias<a href="noticias.php" class="btn btn-sm btn-outline-light ms-auto" style="font-size:.72rem;">Ver todas</a></div>
+                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-newspaper"></i></div>Últimas notícias<a href="noticias.php" class="btn btn-sm btn-outline-light ms-auto" style="font-size:.72rem;">Ver todas</a></div>
                         <div class="card-body p-0">
                             <?php if ($ultNoticias): ?>
                             <div class="table-responsive"><table class="table table-hover mb-0" style="font-size:.85rem;">
@@ -143,7 +144,7 @@ $ultJogos = $pdo
                 </div>
                 <div class="col-lg-6">
                     <div class="card">
-                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-calendar3"></i></div>Últimos Jogos<a href="jogos.php" class="btn btn-sm btn-outline-light ms-auto" style="font-size:.72rem;">Ver todos</a></div>
+                        <div class="card-header-pc"><div class="icon-circle"><i class="bi bi-calendar3"></i></div>Últimos jogos<a href="jogos.php" class="btn btn-sm btn-outline-light ms-auto" style="font-size:.72rem;">Ver todos</a></div>
                         <div class="card-body p-0">
                             <?php if ($ultJogos): ?>
                             <div class="table-responsive"><table class="table table-hover mb-0" style="font-size:.85rem;">

@@ -5,6 +5,7 @@
  * nesta página fica só o filtro por categoria.
  */
 $pageTitulo = "Notícias";
+$pageDescricao = "Notícias da Princes Cup: resultados, entrevistas, transferências e bastidores do campeonato.";
 $pageClasse = "news-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";
@@ -70,7 +71,7 @@ function imagemNoticia(?string $arquivo, string $titulo): string
     if ($arquivo && basename($arquivo) === $arquivo && file_exists(__DIR__ . "/img/" . $arquivo)) {
         return '<img src="img/' . h(rawurlencode($arquivo)) . '" alt="" loading="lazy">';
     }
-    return '<span class="nw-fallback" aria-hidden="true"><img src="img/escudos/logo.jpg" alt=""></span>';
+    return '<span class="nw-fallback" aria-hidden="true"><i class="bi bi-newspaper news-fallback-icone"></i></span>';
 }
 function minutosLeitura(string $html): int
 {
@@ -163,12 +164,12 @@ require_once "includes/header.php";
         </div>
 
         <?php if ($totalPags > 1): ?>
-        <nav class="nw-pages" aria-label="Páginas">
-            <a class="<?= $pagina <= 1 ? "is-off" : "" ?>" href="<?= h(linkNoticias(["categoria" => $categoria, "p" => max(1, $pagina - 1)])) ?>" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></a>
+        <nav class="nw-pages round-tabs-pro" aria-label="Páginas de notícias">
+            <?php if ($pagina > 1): ?><a href="<?= h(linkNoticias(["categoria" => $categoria, "p" => $pagina - 1])) ?>" rel="prev"><i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior</a><?php endif; ?>
             <?php for ($i = 1; $i <= $totalPags; $i++): ?>
-                <a class="<?= $i === $pagina ? "is-on" : "" ?>" href="<?= h(linkNoticias(["categoria" => $categoria, "p" => $i])) ?>" <?= $i === $pagina ? 'aria-current="page"' : "" ?>><?= $i ?></a>
+                <a class="<?= $i === $pagina ? "active" : "" ?>" href="<?= h(linkNoticias(["categoria" => $categoria, "p" => $i])) ?>" <?= $i === $pagina ? 'aria-current="page"' : "" ?>>Página <?= $i ?></a>
             <?php endfor; ?>
-            <a class="<?= $pagina >= $totalPags ? "is-off" : "" ?>" href="<?= h(linkNoticias(["categoria" => $categoria, "p" => min($totalPags, $pagina + 1)])) ?>" aria-label="Próxima página"><i class="bi bi-chevron-right"></i></a>
+            <?php if ($pagina < $totalPags): ?><a href="<?= h(linkNoticias(["categoria" => $categoria, "p" => $pagina + 1])) ?>" rel="next">Próxima <i class="bi bi-arrow-right" aria-hidden="true"></i></a><?php endif; ?>
         </nav>
         <?php endif; ?>
     <?php endif; ?>

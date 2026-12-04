@@ -1,8 +1,41 @@
 Options -Indexes
-<FilesMatch "^(README|CHANGELOG).*|\.(md|sql|ini|log)$">
+
+# Arquivos internos nunca são servidos pelo navegador.
+<FilesMatch "^(README|CHANGELOG|LEIA_PRIMEIRO).*|\.(md|sql|ini|log|bat|lock)$|^composer\.json$">
 Require all denied
 </FilesMatch>
 
 <Files "email-config.local.php">
 Require all denied
 </Files>
+
+# Página amigável para endereço inexistente.
+# Se a pasta do projeto tiver outro nome, ajuste o caminho abaixo.
+ErrorDocument 404 /PrincesCupNews/404.php
+
+# Cabeçalhos de segurança também para imagens, CSS e JS (as páginas PHP já enviam os seus).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Compactação: páginas, CSS e JS trafegam bem menores.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# Cache do navegador para arquivos estáticos. CSS e JS levam ?v=data no endereço,
+# então uma alteração neles chega na hora mesmo com o cache longo.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/png "access plus 1 week"
+    ExpiresByType image/jpeg "access plus 1 week"
+    ExpiresByType image/webp "access plus 1 week"
+    ExpiresByType image/gif "access plus 1 week"
+</IfModule>

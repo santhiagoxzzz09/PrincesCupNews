@@ -9,6 +9,16 @@ require_once __DIR__ . "/auth.php";
 
 $pageTitulo = $pageTitulo ?? "Início";
 $pageClasse = $pageClasse ?? "";
+$pageDescricao = $pageDescricao ?? "Portal oficial da Princes Cup: notícias, jogos, classificação, equipes e estatísticas.";
+$pageTipo = $pageTipo ?? "website";
+// Páginas pessoais não devem aparecer em buscadores.
+$pageRobots = $pageRobots ?? (in_array(basename($_SERVER["SCRIPT_NAME"] ?? ""), ["perfil.php", "minha-atividade.php", "404.php"], true) ? "noindex" : "");
+// Imagem usada quando o link é compartilhado (WhatsApp, redes sociais).
+$origemSite = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off" ? "https" : "http") . "://" . preg_replace('/[^A-Za-z0-9.:\\[\\]-]/', "", $_SERVER["HTTP_HOST"] ?? "localhost");
+$pageImagemAbs = $origemSite . url($pageImagem ?? "img/escudos/logo.jpg");
+// Endereço oficial da página, sem parâmetros de filtro que geram conteúdo repetido.
+$consultaCanonica = array_intersect_key($_GET, array_flip(["id", "slug"]));
+$pageCanonica = $origemSite . ($_SERVER["SCRIPT_NAME"] ?? "/") . ($consultaCanonica ? "?" . http_build_query($consultaCanonica) : "");
 
 $pdo = getDB();
 $contaHeader = null;
@@ -42,11 +52,22 @@ $totalTimesPortal = (int) $pdo
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="<?= url("css/style.css") ?>">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="<?= url(
         "css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"),
     ) ?>">
-    <meta name="description" content="Portal oficial da Princes Cup: notícias, jogos, classificação, equipes e estatísticas.">
+    <meta name="description" content="<?= h($pageDescricao) ?>">
+    <link rel="canonical" href="<?= h($pageCanonica) ?>">
+<?php if ($pageRobots !== ""): ?>    <meta name="robots" content="<?= h($pageRobots) ?>">
+<?php endif; ?>
+    <meta property="og:url" content="<?= h($pageCanonica) ?>">
+    <meta property="og:site_name" content="Princes Cup News">
+    <meta property="og:type" content="<?= h($pageTipo) ?>">
+    <meta property="og:title" content="<?= h($pageTitulo) ?> | Princes Cup News">
+    <meta property="og:description" content="<?= h($pageDescricao) ?>">
+    <meta property="og:image" content="<?= h($pageImagemAbs) ?>">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
 <?= temaCss() ?>
 </head>
 <body class="<?= h($pageClasse) ?>">
@@ -109,13 +130,13 @@ $totalTimesPortal = (int) $pdo
                                 <a href="<?= url('perfil.php#avatar') ?>"><i class="bi bi-camera" aria-hidden="true"></i> Alterar foto</a>
                             <?php endif; ?>
                             <div class="account-dropdown-divider"></div>
-                            <a href="<?= url('logout.php') ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair da conta</a>
+                            <a href="<?= h(urlSair()) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair da conta</a>
                         </div>
                     </details>
                 <?php else: ?>
                     <a href="<?= url(
                         "login.php",
-                    ) ?>" class="account-link"><i class="bi bi-person"></i><span>Entrar</span></a>
+                    ) ?>" class="account-link"><i class="bi bi-person" aria-hidden="true"></i><span>Entrar</span></a>
                     <a href="<?= url(
                         "cadastro.php",
                     ) ?>" class="header-cta d-none d-md-inline-flex">Criar conta</a>
@@ -135,35 +156,35 @@ $totalTimesPortal = (int) $pdo
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Início"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url("index.php") ?>">Início</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Notícias"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url("noticias.php") ?>">Notícias</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Jogos"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url("jogos.php") ?>">Jogos e resultados</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Classificação"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url(
     "classificacao.php",
 ) ?>">Classificação</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Estatísticas"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url(
     "estatisticas.php",
 ) ?>">Estatísticas</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Equipes"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url("equipes.php") ?>">Times</a></li>
                 <li class="nav-item"><a class="nav-link <?= $pageTitulo ===
                 "Sobre"
-                    ? "active"
+                    ? 'active" aria-current="page'
                     : "" ?>" href="<?= url("sobre.php") ?>">Sobre</a></li>
             </ul>
             <div class="nav-meta d-none d-xl-flex">

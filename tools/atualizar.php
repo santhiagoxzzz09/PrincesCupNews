@@ -12,6 +12,8 @@ $colunasNovas = [
     "jogos" => [
         "inicio_em" => "DATETIME DEFAULT NULL",
         "fim_em" => "DATETIME DEFAULT NULL",
+        "intervalo_em" => "DATETIME DEFAULT NULL",
+        "segundo_tempo_em" => "DATETIME DEFAULT NULL",
     ],
     "artilheiros" => ["minuto" => "TINYINT UNSIGNED DEFAULT NULL"],
     "assistencias" => ["minuto" => "TINYINT UNSIGNED DEFAULT NULL"],
@@ -27,7 +29,7 @@ foreach ($colunasNovas as $tabela => $colunas) {
         }
     }
 }
-echo "Relógio das partidas e minutos dos eventos preparados.\n";
+echo "Relógio das partidas, intervalo e minutos dos eventos preparados.\n";
 $sqlComunidade = file_get_contents(__DIR__ . "/../banco/atualizar_comunidade.sql");
 foreach (explode(";", $sqlComunidade) as $comando) {
     if (trim($comando) !== "") $pdo->exec($comando);

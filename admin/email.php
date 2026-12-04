@@ -134,7 +134,7 @@ adminInicio('Configurar e-mail');
         <h3><span>3</span> Testar o envio</h3>
         <p class="text-muted small">Envia uma mensagem de exemplo usando a configuração salva.</p>
         <div class="input-group">
-          <input class="form-control" type="email" name="destino" required placeholder="para@exemplo.com" value="<?= h((string) ($_POST['destino'] ?? '')) ?>" <?= $configurado ? '' : 'disabled' ?>>
+          <input class="form-control" type="email" name="destino" aria-label="E-mail de destino do teste" required placeholder="para@exemplo.com" value="<?= h((string) ($_POST['destino'] ?? '')) ?>" <?= $configurado ? '' : 'disabled' ?>>
           <button class="btn btn-outline-primary" <?= $configurado ? '' : 'disabled' ?>><i class="bi bi-send"></i> Enviar teste</button>
         </div>
         <?php if (!$configurado): ?><small class="form-text">Salve a configuração primeiro.</small><?php endif; ?>
@@ -185,7 +185,7 @@ adminInicio('Configurar e-mail');
 @media(max-width:991px){.em-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.em-modos{grid-template-columns:1fr}.em-modos span{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:10px}.em-modos i{grid-row:span 2}}
 </style>
-<script>
+<script<?= nonce() ?>>
 (() => {
   const radios = document.querySelectorAll('input[name=modo]');
   const aplicar = () => {

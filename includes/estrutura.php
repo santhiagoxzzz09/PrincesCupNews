@@ -9,7 +9,7 @@
 function garantirEstruturaBanco(PDO $pdo): void
 {
     $colunas = [
-        'jogos' => ['inicio_em' => 'DATETIME DEFAULT NULL', 'fim_em' => 'DATETIME DEFAULT NULL'],
+        'jogos' => ['inicio_em' => 'DATETIME DEFAULT NULL', 'fim_em' => 'DATETIME DEFAULT NULL', 'intervalo_em' => 'DATETIME DEFAULT NULL', 'segundo_tempo_em' => 'DATETIME DEFAULT NULL'],
         'artilheiros' => ['minuto' => 'TINYINT UNSIGNED DEFAULT NULL'],
         'assistencias' => ['minuto' => 'TINYINT UNSIGNED DEFAULT NULL'],
         'cartoes' => ['minuto' => 'TINYINT UNSIGNED DEFAULT NULL'],

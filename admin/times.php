@@ -136,6 +136,7 @@ $lista = $pdo
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Times | Admin</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
@@ -143,7 +144,7 @@ $lista = $pdo
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="../css/pro.css?v=<?= filemtime(
         __DIR__ . "/../css/pro.css",
     ) ?>">
@@ -156,16 +157,16 @@ $lista = $pdo
     <div class="admin-content">
         <div class="admin-topbar">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-                <h5 class="mb-0 fw-700"><?= $acao === "editar"
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+                <h1 class="h5 mb-0 fw-700"><?= $acao === "editar"
                     ? "Editar Time"
                     : ($acao === "novo"
-                        ? "Novo Time"
-                        : "Times") ?></h5>
+                        ? "Novo time"
+                        : "Times") ?></h1>
             </div>
             <div><?php if (
                 $acao !== "listar"
-            ): ?><a href="times.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="times.php?acao=novo" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Novo Time</a><?php endif; ?></div>
+            ): ?><a href="times.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a><?php else: ?><a href="times.php?acao=novo" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Novo time</a><?php endif; ?></div>
         </div>
         <div class="admin-page-content">
             <?= flashMsg() ?>
@@ -173,62 +174,69 @@ $lista = $pdo
             <?php if ($erro): ?><div class="alert alert-danger"><?= h(
     $erro,
 ) ?></div><?php endif; ?>
-            <div class="card"><div class="card-body p-4">
-                <form method="post" action="times.php" enctype="multipart/form-data">
+            <?php
+            $tNome = $time["nome"] ?? ""; $tSigla = $time["sigla"] ?? ""; $tCor1 = $time["cor_primaria"] ?? "#003366"; $tCor2 = $time["cor_secundaria"] ?? "#FFFFFF";
+            $tEscudo = urlEscudo($time["escudo"] ?? null);
+            ?>
+            <div class="fx-wrap" data-fx-form="time">
+                <form method="post" action="times.php" enctype="multipart/form-data" class="fx-form" id="fxForm">
                     <?= inputCsrf() ?>
                     <input type="hidden" name="acao" value="salvar">
-                    <input type="hidden" name="edit_id" value="<?= $time[
-                        "id"
-                    ] ?? 0 ?>">
-                    <input type="hidden" name="escudo_atual" value="<?= h(
-                        $time["escudo"] ?? "",
-                    ) ?>">
-                    <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Nome do Time *</label><input type="text" class="form-control" name="nome" required maxlength="100" value="<?= h(
-                            $time["nome"] ?? "",
-                        ) ?>" placeholder="Ex: Príncipes FC"></div>
-                        <div class="col-md-2"><label class="form-label">Sigla *</label><input type="text" class="form-control text-uppercase" name="sigla" required maxlength="10" value="<?= h(
-                            $time["sigla"] ?? "",
-                        ) ?>" placeholder="PFC" style="font-weight:700;letter-spacing:.1em;"></div>
-                        <div class="col-md-4"><label class="form-label">Cidade</label><input type="text" class="form-control" name="cidade" maxlength="100" value="<?= h(
-                            $time["cidade"] ?? "",
-                        ) ?>" placeholder="Cidade do time"></div>
-                        <div class="col-md-3"><label class="form-label">Ano de Fundação</label><input type="number" class="form-control" name="fundacao" min="1900" max="<?= date(
-                            "Y",
-                        ) ?>" value="<?= h(
-    $time["fundacao"] ?? "",
-) ?>" placeholder="Ex: 2010"></div>
-                        <div class="col-md-3"><label class="form-label">Cor Primária</label><div class="input-group"><input type="color" class="form-control form-control-color" name="cor_primaria" value="<?= h(
-                            $time["cor_primaria"] ?? "#003366",
-                        ) ?>"><span class="input-group-text">Primária</span></div></div>
-                        <div class="col-md-3"><label class="form-label">Cor Secundária</label><div class="input-group"><input type="color" class="form-control form-control-color" name="cor_secundaria" value="<?= h(
-                            $time["cor_secundaria"] ?? "#FFFFFF",
-                        ) ?>"><span class="input-group-text">Secundária</span></div></div>
-                        <div class="col-md-3 d-flex align-items-end"><div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" name="ativo" id="ativo" <?= $time[
-                            "ativo"
-                        ] ?? 1
-                            ? "checked"
-                            : "" ?>><label class="form-check-label" for="ativo">Time ativo</label></div></div>
-                        <div class="col-12">
-                            <label class="form-label">Escudo do Time</label>
-                            <input type="file" class="form-control" name="escudo" accept="image/*" data-preview="previewEscudo">
-                            <?php if (
-                                !empty($time["escudo"]) &&
-                                file_exists("../img/escudos/" . $time["escudo"])
-                            ): ?><div class="mt-2"><img id="previewEscudo" src="../img/escudos/<?= h(
-    $time["escudo"],
-) ?>" style="width:80px;height:80px;object-fit:contain;border-radius:8px;border:1px solid #e5e7eb;"></div><?php else: ?><img id="previewEscudo" style="width:80px;height:80px;object-fit:contain;border-radius:8px;border:1px solid #e5e7eb;display:none;"><?php endif; ?>
-                            <small class="text-muted">PNG transparente recomendado — máx 1MB</small>
+                    <input type="hidden" name="edit_id" value="<?= $time["id"] ?? 0 ?>">
+                    <input type="hidden" name="escudo_atual" value="<?= h($time["escudo"] ?? "") ?>">
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-shield-fill" aria-hidden="true"></i></span><div><h2>Identificação</h2><p>Como o time aparece na tabela, nos jogos e nas notícias.</p></div></header>
+                        <div class="row g-3">
+                            <div class="col-md-8"><label class="form-label" for="fxNome">Nome do time <span class="fx-req">*</span></label><input type="text" class="form-control" id="fxNome" name="nome" required maxlength="100" value="<?= h($tNome) ?>" placeholder="Ex.: Príncipes FC" data-fx-campo="nome" autocomplete="off"></div>
+                            <div class="col-md-4"><label class="form-label" for="fxSigla">Sigla <span class="fx-req">*</span></label><input type="text" class="form-control fx-sigla" id="fxSigla" name="sigla" required maxlength="10" value="<?= h($tSigla) ?>" placeholder="PFC" data-fx-campo="sigla" data-fx-sigla-auto="<?= $tSigla === "" ? "1" : "" ?>" autocomplete="off"><small class="fx-hint">Sugerida a partir do nome. Até 10 letras.</small></div>
+                            <div class="col-md-8"><label class="form-label" for="fxCidade">Cidade</label><input type="text" class="form-control" id="fxCidade" name="cidade" maxlength="100" value="<?= h($time["cidade"] ?? "") ?>" placeholder="Ex.: Criciúma" data-fx-campo="cidade"></div>
+                            <div class="col-md-4"><label class="form-label" for="fxFund">Ano de fundação</label><input type="number" class="form-control" id="fxFund" name="fundacao" min="1900" max="<?= date("Y") ?>" value="<?= h($time["fundacao"] ?? "") ?>" placeholder="Ex.: 2010" data-fx-campo="fundacao"></div>
                         </div>
-                        <div class="col-12 pt-2">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> <?= $time
-                                ? "Atualizar Time"
-                                : "Cadastrar Time" ?></button>
-                            <a href="times.php" class="btn btn-outline-secondary ms-2">Cancelar</a>
+                    </section>
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-palette-fill" aria-hidden="true"></i></span><div><h2>Cores do uniforme</h2><p>Usadas no cartão do time e nos placares. Clique no quadrado para escolher.</p></div></header>
+                        <div class="fx-cores">
+                            <label class="fx-cor"><input type="color" name="cor_primaria" value="<?= h($tCor1) ?>" data-fx-cor="1"><span class="fx-cor-amostra" aria-hidden="true"></span><span><b>Cor principal</b><code data-fx-hex="1"><?= h(strtoupper($tCor1)) ?></code></span></label>
+                            <label class="fx-cor"><input type="color" name="cor_secundaria" value="<?= h($tCor2) ?>" data-fx-cor="2"><span class="fx-cor-amostra" aria-hidden="true"></span><span><b>Cor secundária</b><code data-fx-hex="2"><?= h(strtoupper($tCor2)) ?></code></span></label>
                         </div>
+                    </section>
+
+                    <section class="fx-card">
+                        <header class="fx-head"><span class="fx-ico"><i class="bi bi-image-fill" aria-hidden="true"></i></span><div><h2>Escudo</h2><p>PNG com fundo transparente fica melhor. Até 1 MB.</p></div></header>
+                        <label class="fx-drop<?= $tEscudo ? " tem-imagem" : "" ?>" data-fx-drop data-fx-max="1048576">
+                            <input type="file" name="escudo" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                            <span class="fx-drop-img"><img src="<?= h($tEscudo) ?>" alt="" data-fx-drop-img<?= $tEscudo ? "" : " hidden" ?>><i class="bi bi-cloud-arrow-up" aria-hidden="true"<?= $tEscudo ? " hidden" : "" ?>></i></span>
+                            <span class="fx-drop-txt"><b data-fx-drop-nome><?= $tEscudo ? "Escudo atual" : "Clique para escolher o escudo" ?></b><small data-fx-drop-ajuda>ou arraste a imagem até aqui</small></span>
+                        </label>
+                    </section>
+
+                    <section class="fx-card fx-card-row">
+                        <div class="form-check form-switch fx-switch"><input class="form-check-input" type="checkbox" role="switch" name="ativo" id="ativo" <?= ($time["ativo"] ?? 1) ? "checked" : "" ?>><label class="form-check-label" for="ativo"><b>Time ativo</b><small>Times inativos somem das listas de jogos e da classificação.</small></label></div>
+                    </section>
+
+                    <div class="fx-actions">
+                        <a href="times.php" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> <?= $time ? "Salvar alterações" : "Cadastrar time" ?></button>
                     </div>
                 </form>
-            </div></div>
+
+                <aside class="fx-preview" aria-label="Prévia do time">
+                    <span class="fx-preview-label"><i class="bi bi-eye" aria-hidden="true"></i> Prévia</span>
+                    <div class="fx-team" data-fx-cores>
+                        <div class="fx-team-faixa"></div>
+                        <div class="fx-team-escudo"><img src="<?= h($tEscudo) ?>" alt="" data-fx-prev-escudo<?= $tEscudo ? "" : " hidden" ?>><span data-fx-prev="sigla" data-fx-vazio="?"<?= $tEscudo ? " hidden" : "" ?>><?= h($tSigla ?: "?") ?></span></div>
+                        <h3 data-fx-prev="nome" data-fx-vazio="Nome do time"><?= h($tNome ?: "Nome do time") ?></h3>
+                        <span class="fx-chip" data-fx-prev="sigla" data-fx-vazio="SIGLA"><?= h($tSigla ?: "SIGLA") ?></span>
+                        <ul class="fx-team-info">
+                            <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <span data-fx-prev="cidade" data-fx-vazio="Cidade não informada"><?= h(($time["cidade"] ?? "") ?: "Cidade não informada") ?></span></li>
+                            <li><i class="bi bi-calendar3" aria-hidden="true"></i> <span data-fx-prev="fundacao" data-fx-vazio="Fundação não informada" data-fx-prefixo="Fundado em "><?= !empty($time["fundacao"]) ? "Fundado em " . h($time["fundacao"]) : "Fundação não informada" ?></span></li>
+                        </ul>
+                    </div>
+                    <p class="fx-preview-nota">É assim que o time aparece para o torcedor.</p>
+                </aside>
+            </div>
             <?php else: ?>
             <div class="row g-3">
                 <?php if ($lista):
@@ -245,7 +253,7 @@ $lista = $pdo
                                 file_exists("../img/escudos/" . $t["escudo"])
                             ): ?><img src="../img/escudos/<?= h(
     $t["escudo"],
-                            ) ?>" style="width:60px;height:60px;object-fit:contain;"><?php else: ?><span style="font-size:1.1rem;font-weight:900;color:#495057;"><?= h(
+                            ) ?>" alt="Escudo do <?= h($t["nome"]) ?>" width="60" height="60" loading="lazy" style="width:60px;height:60px;object-fit:contain;"><?php else: ?><span style="font-size:1.1rem;font-weight:900;color:#495057;"><?= h(
     $t["sigla"],
 ) ?></span><?php endif; ?>
                         </div>
@@ -286,7 +294,7 @@ $lista = $pdo
                 <?php endforeach;
                 else:
                      ?>
-                <div class="col-12"><div class="card p-5 text-center text-muted"><i class="bi bi-shield" style="font-size:3rem;"></i><h5 class="mt-3">Nenhum time cadastrado</h5><a href="times.php?acao=novo" class="btn btn-primary btn-sm mt-3 mx-auto" style="max-width:200px;">Cadastrar Time</a></div></div>
+                <div class="col-12"><div class="card p-5 text-center text-muted"><i class="bi bi-shield" style="font-size:3rem;"></i><h5 class="mt-3">Nenhum time cadastrado</h5><a href="times.php?acao=novo" class="btn btn-primary btn-sm mt-3 mx-auto" style="max-width:200px;">Cadastrar time</a></div></div>
                 <?php
                 endif; ?>
             </div>
@@ -296,5 +304,6 @@ $lista = $pdo
 </div>
 <script src="<?= url("vendor/bootstrap/bootstrap.bundle.min.js") ?>"></script>
 <script src="../js/main.js?v=<?= filemtime(__DIR__ . "/../js/main.js") ?>"></script>
+<script src="../js/admin-formularios.js?v=<?= filemtime(__DIR__ . "/../js/admin-formularios.js") ?>"></script>
 </body>
 </html>

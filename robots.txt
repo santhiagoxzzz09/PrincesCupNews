@@ -1,0 +1,11 @@
+# Princes Cup News
+User-agent: *
+Disallow: /PrincesCupNews/admin/
+Disallow: /PrincesCupNews/login.php
+Disallow: /PrincesCupNews/cadastro.php
+Disallow: /PrincesCupNews/esqueci-senha.php
+Disallow: /PrincesCupNews/redefinir-senha.php
+Disallow: /PrincesCupNews/perfil.php
+Disallow: /PrincesCupNews/minha-atividade.php
+# O robots.txt só é lido na raiz do domínio: ao publicar, mova este arquivo para lá
+# e ajuste os caminhos acima se a pasta do projeto tiver outro nome.

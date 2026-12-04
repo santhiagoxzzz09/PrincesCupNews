@@ -12,7 +12,7 @@ require_once __DIR__ . '/personalizacao.php';
     <p class="community-muted">Escolha uma equipe e tenha as informações dela sempre à mão. Você pode trocar quando quiser.</p>
     <?php if ($favorito): ?>
         <div class="favorite-summary"><div class="favorite-shield"><?= escudoTime($favorito['escudo'], $favorito['sigla']) ?></div><div><a href="<?= url('time.php?id=' . $favorito['id']) ?>" class="favorite-name"><?= h($favorito['nome']) ?></a><p class="mb-0"><?= $favorito['posicao'] ? (int) $favorito['posicao'] . 'º na classificação · ' . (int) $favorito['pontos'] . ' pontos' : 'Classificação ainda não disponível' ?></p></div></div>
-        <div class="favorite-fixture"><span class="eyebrow"><?= !empty($proximoJogo['horario_passado']) ? 'AGENDAMENTO PENDENTE' : 'PRÓXIMO JOGO' ?></span>
+        <div class="favorite-fixture"><span class="eyebrow is-info"><?= !empty($proximoJogo['horario_passado']) ? 'AGENDAMENTO PENDENTE' : 'PRÓXIMO JOGO' ?></span>
         <?php if ($proximoJogo): ?><h3 class="h5"><?= h($proximoJogo['casa']) ?> × <?= h($proximoJogo['fora']) ?></h3><p class="mb-0"><?= dataFormatada($proximoJogo['data_hora'], true) ?> · <?= h($proximoJogo['local'] ?: 'Local a definir') ?></p>
         <?php else: ?><p class="mb-0">Nenhum próximo jogo agendado para esta equipe.</p><?php endif; ?>
         <?php if (!empty($proximoJogo['horario_passado'])): ?><p class="community-muted small mt-2 mb-0">O horário cadastrado já passou. A partida continua agendada e aguarda atualização da organização.</p><?php endif; ?>
@@ -43,7 +43,7 @@ require_once __DIR__ . '/personalizacao.php';
         </fieldset>
         <button type="submit" class="btn favorite-team-confirm" <?= !$favorito ? 'disabled' : '' ?>><i class="bi bi-check2" aria-hidden="true"></i> Confirmar</button>
     </form>
-    <script>
+    <script<?= nonce() ?>>
     document.querySelectorAll('.favorite-team-picker').forEach(form => {
         const confirmButton = form.querySelector('.favorite-team-confirm');
         form.querySelectorAll('input[name="time_id"]').forEach(option => {

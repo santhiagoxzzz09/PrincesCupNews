@@ -29,9 +29,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $senhaConfirmacao = is_string($_POST["senha_confirmacao"] ?? null) ? $_POST["senha_confirmacao"] : "";
     $alterarSenha =
         $senhaNova !== "" || $senhaConfirmacao !== "";
+    $email = trim(is_string($_POST["email"] ?? null) ? $_POST["email"] : $usuario["email"]);
+    $senhaAtual = is_string($_POST["senha_atual"] ?? null) ? $_POST["senha_atual"] : "";
+    $alterarEmail = mb_strtolower($email) !== mb_strtolower($usuario["email"]);
 
     if (mb_strlen($nome) < 3 || mb_strlen($nome) > 100) {
         $erro = "O nome deve ter entre 3 e 100 caracteres.";
+    } elseif ($alterarEmail && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150)) {
+        $erro = "Informe um e-mail válido.";
+    } elseif ($alterarEmail && !password_verify($senhaAtual, $usuario["senha"])) {
+        $erro = "Para trocar o e-mail, digite sua senha atual corretamente.";
+    } elseif ($alterarEmail && emailJaUsado($pdo, $email, (int) $usuario["id"])) {
+        $erro = "Este e-mail já está em uso por outra conta.";
     } elseif ($alterarSenha && mb_strlen($senhaNova) < 8) {
         $erro = "A nova senha deve ter pelo menos 8 caracteres.";
     } elseif ($alterarSenha && strlen($senhaNova) > 72) {
@@ -58,6 +67,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($avatarNovo !== null) {
                 $campos[] = "avatar=?";
                 $valores[] = $avatarNovo;
+            }
+            if ($alterarEmail) {
+                $campos[] = "email=?";
+                $valores[] = $email;
             }
             if ($alterarSenha) {
                 $campos[] = "senha=?";
@@ -92,7 +105,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                 }
 
-                redirecionar("perfil.php", "Perfil atualizado com sucesso.");
+                redirecionar("perfil.php", $alterarEmail
+                    ? "Perfil atualizado. No próximo acesso, entre com o novo e-mail."
+                    : "Perfil atualizado com sucesso.");
             } catch (Throwable $e) {
                 if ($avatarNovo !== null) {
                     $caminhoNovo = __DIR__ . "/img/usuarios/" . $avatarNovo;
@@ -101,8 +116,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                 }
                 error_log("Erro ao atualizar perfil: " . $e->getMessage());
-                $erro =
-                    "Não foi possível salvar as alterações. Tente novamente.";
+                $erro = $e instanceof PDOException && $e->getCode() === "23000"
+                    ? "Este e-mail já está em uso por outra conta."
+                    : "Não foi possível salvar as alterações. Tente novamente.";
             }
         }
     }
@@ -129,7 +145,7 @@ require_once "includes/header.php";
 </section>
 
 <div class="container section-spacing page-shell-pro profile-page-shell">
-<nav class="simple-section-nav" aria-label="Atalhos do perfil"><a href="#dados-perfil">Nome e foto</a><a href="#alterar-senha">Alterar senha</a><a href="#meu-time">Meu time favorito</a><a href="minha-atividade.php">Meus comentários</a></nav>
+
     <?php if (
         $erro
     ): ?><div class="alert alert-danger profile-alert"><i class="bi bi-exclamation-circle"></i> <?= h(
@@ -171,10 +187,15 @@ require_once "includes/header.php";
                     </div>
                     <div class="mb-3">
                         <label for="email" class="form-label">E-mail</label>
-                        <input type="email" class="form-control" id="email" value="<?= h(
-                            $usuario["email"],
-                        ) ?>" autocomplete="email" readonly>
-                        <small class="profile-help">O e-mail da conta não pode ser alterado nesta tela.</small>
+                        <input type="email" class="form-control" id="email" name="email" value="<?= h(
+                            $_POST["email"] ?? $usuario["email"],
+                        ) ?>" data-original="<?= h($usuario["email"]) ?>" maxlength="150" autocomplete="email" required>
+                        <small class="profile-help">É com este e-mail que você entra no site.</small>
+                    </div>
+                    <div class="mb-3" id="campo-senha-atual" <?= isset($_POST["email"]) && mb_strtolower(trim($_POST["email"])) !== mb_strtolower($usuario["email"]) ? "" : "hidden" ?>>
+                        <label for="senha_atual" class="form-label">Senha atual</label>
+                        <input type="password" class="form-control" id="senha_atual" name="senha_atual" autocomplete="current-password">
+                        <small class="profile-help">Pedimos a senha para confirmar que é você trocando o e-mail.</small>
                     </div>
                 </div>
             </div>
@@ -194,7 +215,21 @@ require_once "includes/header.php";
     </form>
     <?php include "includes/favorito-perfil.php"; ?>
 </div>
-<script>
+<script<?= nonce() ?>>
+(() => {
+    const email = document.getElementById('email');
+    const campo = document.getElementById('campo-senha-atual');
+    const senha = document.getElementById('senha_atual');
+    if (!email || !campo) return;
+    const conferir = () => {
+        const mudou = email.value.trim().toLowerCase() !== email.dataset.original.toLowerCase();
+        campo.hidden = !mudou;
+        senha.required = mudou;
+        if (!mudou) senha.value = '';
+    };
+    email.addEventListener('input', conferir);
+    conferir();
+})();
 document.getElementById('avatar')?.addEventListener('change', function () {
     const file = this.files?.[0];
     if (!file) return;

@@ -1,5 +1,6 @@
 <?php
 $pageTitulo = "Jogos";
+$pageDescricao = "Calendário e resultados da Princes Cup, rodada por rodada, com data, horário, local e placar de cada partida.";
 $pageClasse = "jogos-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";
@@ -22,7 +23,7 @@ $jogos = $pdo
     SELECT j.*, tc.nome AS time_casa, tc.sigla AS sigla_casa, tc.escudo AS esc_casa,
            tf.nome AS time_fora, tf.sigla AS sigla_fora, tf.escudo AS esc_fora
     FROM jogos j JOIN times tc ON tc.id=j.time_casa_id JOIN times tf ON tf.id=j.time_fora_id
-    $whereRod ORDER BY j.rodada ASC, j.data_hora ASC
+    $whereRod ORDER BY j.rodada ASC, j.data_hora ASC, j.id ASC
 ",
     )
     ->fetchAll();
@@ -81,10 +82,10 @@ require_once "includes/header.php";
      : "s" ?></small>
             </header>
             <div class="round-matches-pro">
-            <?php foreach ($jogsRod as $j): ?>
+            <?php foreach ($jogsRod as $ordem => $j): ?>
             <article class="match-row-pro match-card-pro <?= h($j["status"]) ?>" data-partida="<?= (int)$j['id'] ?>">
                 <div class="match-card-heading">
-                    <span class="match-card-date">Rodada <?= (int) $numRod ?> · <?= h(date("d/m/Y · H:i", strtotime($j["data_hora"]))) ?></span>
+                    <span class="match-card-date"><b class="match-order" title="<?= $ordem + 1 ?>º jogo da <?= (int) $numRod ?>ª rodada"><?= $ordem + 1 ?>º jogo</b> <?= h(date("d/m/Y · H:i", strtotime($j["data_hora"]))) ?></span>
                     <?= statusLabel($j["status"]) ?>
                 </div>
                 <div class="match-main-pro">
@@ -127,5 +128,5 @@ require_once "includes/header.php";
     <div class="empty-state-pro archive-empty"><strong>Nenhum jogo encontrado.</strong><span>Não há confrontos cadastrados para este filtro.</span></div>
     <?php endif; ?>
 </div>
-<script src="<?= url('js/jogos-atualizacoes.js') ?>" defer></script>
+<script src="<?= url('js/jogos-atualizacoes.js?v=' . filemtime(__DIR__ . '/js/jogos-atualizacoes.js')) ?>" defer></script>
 <?php require_once "includes/footer.php"; ?>

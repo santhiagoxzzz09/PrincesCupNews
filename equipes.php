@@ -5,6 +5,7 @@
  * (marque dois times para ver o duelo de números e o confronto direto).
  */
 $pageTitulo = "Equipes";
+$pageDescricao = "Conheça as equipes da Princes Cup, seus elencos e campanhas, e compare dois times lado a lado.";
 $pageClasse = "teams-page";
 require_once "includes/db.php";
 require_once "includes/functions.php";
@@ -45,7 +46,7 @@ require_once "includes/header.php";
 ?>
 <section class="page-hero page-hero-pro tm-hero">
     <div class="container">
-        <span class="page-kicker">Temporada <?= h(APP_SEASON) ?></span>
+        <div class="breadcrumb-pc"><a href="index.php">Início</a><span class="sep">/</span><span>Times</span></div>
         <h1>Times do campeonato</h1>
         <p>Abra um time para ver elenco e jogos, ou marque dois para comparar mano a mano.</p>
     </div>
@@ -69,7 +70,7 @@ require_once "includes/header.php";
                     <span class="tm-pos"><?= $d['posicao'] ? $d['posicao'] . 'º' : '–' ?></span>
                     <span class="tm-crest"><?= $d['escudo'] ?></span>
                     <span class="tm-name"><strong><?= h($t['nome']) ?></strong><small><?= h($t['cidade'] ?: 'Princes Cup') ?> · <?= (int) $t['elenco'] ?> jogadores</small></span>
-                    <span class="tm-pts"><strong><?= $d['pontos'] ?></strong><small>pts</small></span>
+                    <span class="tm-pts" data-pontos="<?= (int) $d['pontos'] ?>" data-gols="<?= (int) $d['gols_pro'] ?>"><strong><?= $d['pontos'] ?></strong><small><?= (int) $d['pontos'] === 1 ? 'pt' : 'pts' ?></small></span>
                 </a>
                 <div class="tm-card-foot">
                     <span class="tm-form" aria-label="Últimos jogos">

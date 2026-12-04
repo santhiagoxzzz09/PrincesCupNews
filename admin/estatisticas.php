@@ -169,14 +169,15 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estatísticas | Admin Princes Cup</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Cartões | Admin Princes Cup</title>
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap/bootstrap.min.css",
     ) ?>">
     <link rel="stylesheet" href="<?= url(
         "vendor/bootstrap-icons/bootstrap-icons.css",
     ) ?>">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="<?= h(estilo("style.css")) ?>">
     <link rel="stylesheet" href="<?= url(
         "css/pro.css?v=" . filemtime(__DIR__ . "/../css/pro.css"),
     ) ?>">
@@ -193,7 +194,7 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                 <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle">
                     <i class="bi bi-list"></i>
                 </button>
-                <h5 class="mb-0 fw-700">Estatísticas</h5>
+                <h5 class="mb-0 fw-700">Cartões</h5>
             </div>
         </div>
 
@@ -244,7 +245,7 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                     ($id !== "" ? ' id="' . $id . '"' : "") .
                     ' name="' .
                     $name .
-                    '" required>';
+                    '" aria-label="Jogador" required>';
                 $html .= '<option value="">Selecione o jogador...</option>';
                 $time = "";
                 foreach ($jogadores as $j) {
@@ -283,7 +284,7 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                 $html =
                     '<select class="form-select"' .
                     ($id !== "" ? ' id="' . $id . '"' : "") .
-                    ' name="jogo_id" required>';
+                    ' name="jogo_id" aria-label="Partida" required>';
                 $html .= '<option value="">Selecione uma partida</option>';
                 foreach ($jogos as $j) {
                     $label =
@@ -337,11 +338,11 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Tipo</label>
-                                    <select class="form-select" name="tipo">
+                                    <select class="form-select" name="tipo" aria-label="Tipo">
                                         <option value="normal">Normal</option>
                                         <option value="penalti">Pênalti</option>
                                         <option value="falta">Falta</option>
-                                        <option value="contra">Gol Contra</option>
+                                        <option value="contra">Gol contra</option>
                                     </select>
                                 </div>
                                 <button type="submit" class="btn btn-primary w-100">
@@ -537,7 +538,7 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Tipo de cartão</label>
-                                    <select class="form-select" name="tipo">
+                                    <select class="form-select" name="tipo" aria-label="Tipo">
                                         <option value="amarelo">Amarelo</option>
                                         <option value="vermelho">Vermelho</option>
                                         <option value="amarelo_vermelho">Amarelo + vermelho (2º amarelo)</option>
@@ -545,7 +546,7 @@ $totalAssistencias = array_sum(array_column($listaAssist, "quantidade"));
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Minuto</label>
-                                    <input type="number" class="form-control" name="minuto"
+                                    <input type="number" class="form-control" name="minuto" aria-label="Minuto"
                                            min="1" max="120" placeholder="Ex: 45">
                                 </div>
                                 <button type="submit" class="btn btn-warning w-100 fw-700">
